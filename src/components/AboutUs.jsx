@@ -34,8 +34,8 @@ export default function AboutUs() {
             <ClipReveal className="relative group w-full overflow-hidden rounded-[2.5rem]">
               <img
                 data-about-image
-                src="/banner/east-coast-bottle-lineup-hero-desktop.webp"
-                alt="NTS Blenders and Distillers premium spirits collection"
+                src="/banner/about-bottle-lineup.webp"
+                alt="Five NTS bottles on a black plinth against a deep red backdrop"
                 loading="lazy"
                 decoding="async"
                 className="relative h-auto w-full rounded-[2.5rem] border border-white/15 object-cover shadow-2xl"

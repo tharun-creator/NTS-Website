@@ -84,7 +84,7 @@ export default function FooterRedesign() {
             {/* 1. Top Section: Tagline on Left, Pill Contact Button on Right */}
           <div className="flex flex-col items-start justify-between gap-7 border-b border-white/15 pb-9 sm:flex-row sm:items-center sm:pb-12">
             <div>
-              <h2 className="max-w-xl font-serif text-[clamp(2rem,4.4vw,4.9rem)] font-black uppercase leading-[0.92] tracking-normal text-white">
+              <h2 className="max-w-3xl font-serif text-[clamp(1.5rem,2.6vw,2.75rem)] font-black uppercase leading-[0.92] tracking-normal text-white">
                 Your distillation &amp;<br className="hidden sm:block" /> contract bottling partner
               </h2>
             </div>
