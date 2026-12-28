@@ -346,7 +346,10 @@ export function ContentPage({ page }) {
 export function ProductDetailPage({ slug }) {
   const product = productCollectionItems.find((item) => item.slug === slug)
   const relatedProducts = product
-    ? productCollectionItems.filter((item) => item.category === product.category && item.slug !== product.slug).slice(0, 3)
+    ? productCollectionItems
+        .filter((item) => item.slug !== product.slug)
+        // Same category first, then the rest of the range.
+        .sort((a, b) => (b.category === product.category) - (a.category === product.category))
     : []
 
   useEffect(() => {
@@ -395,10 +398,10 @@ export function ProductDetailPage({ slug }) {
         </section>
 
         {relatedProducts.length > 0 && (
-          <section className="product-related" aria-label={`More ${product.category} products`}>
+          <section className="product-related" aria-label="More products">
             <div className="product-related__header">
-              <p>Same category</p>
-              <h2>Continue through the {product.category} range.</h2>
+              <p>Recommended</p>
+              <h2>Explore the other bottles.</h2>
             </div>
             <div className="product-related__grid">
               {relatedProducts.map((item) => (

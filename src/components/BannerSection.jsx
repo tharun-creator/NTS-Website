@@ -1,7 +1,7 @@
 import React from 'react'
 import Reveal from './motion/Reveal'
 
-const heroImage = '/banner/east-coast-bottle-lineup-hero-desktop.png'
+const heroImage = '/banner/hero-rock-lineup.webp'
 
 export default function BannerSection() {
   return (
@@ -13,13 +13,11 @@ export default function BannerSection() {
     >
       <div className="absolute inset-0" data-parallax-speed="-0.08" data-parallax-scale="1.04">
         <picture className="block h-full w-full">
-          <source media="(max-width: 820px)" srcSet="/banner/bottlecarousel.png" />
-          <source media="(max-width: 1100px)" srcSet="/banner/east-coast-bottle-lineup-hero-mobile.webp" type="image/webp" />
-          <source media="(max-width: 1100px)" srcSet="/banner/east-coast-bottle-lineup-hero-mobile.png" />
-          <source srcSet="/banner/east-coast-bottle-lineup-hero-desktop.webp" type="image/webp" />
+          <source media="(max-width: 820px)" srcSet="/banner/hero-rock-lineup-mobile.webp" />
+          <source media="(min-width: 1101px)" srcSet="/banner/hero-rock-lineup-wide.webp" />
           <img
             src={heroImage}
-            alt="NTS Distillers bottle lineup on a table"
+            alt="Five NTS Distillers bottles on a rock ledge against a sunset sky"
             className="h-full w-full object-cover object-center"
             loading="eager"
             fetchpriority="high"
