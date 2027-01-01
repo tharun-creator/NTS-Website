@@ -95,8 +95,8 @@ function createPiece(photo, { size, soft, z }, segments) {
 // `intro` pieces frame the bottle on load; the rest burst out on scroll. `phone` is where a
 // narrow screen puts the piece; pieces without it are left out there. `flip` mirrors the photo.
 const PIECES = [
-  { photo: 'mint-sprig', intro: true, x: -0.74, y: 0.28, z: 0.3, size: 1.5, turn: 0.25, phone: [-0.72, 0.34] },
-  { photo: 'orange-wedge', intro: true, x: 0.75, y: 0.35, z: 0, size: 1.2, turn: -0.35, phone: [0.68, 0.4] },
+  { photo: 'mint-sprig', intro: true, x: -0.74, y: 0.28, z: 0.3, size: 1.5, turn: 0.25, phone: [-0.86, 0.08] },
+  { photo: 'orange-wedge', intro: true, x: 0.75, y: 0.35, z: 0, size: 1.2, turn: -0.35, phone: [0.84, 0.12] },
   { photo: 'orange-peel', intro: true, x: -0.72, y: -0.5, z: 0.5, size: 1.5, turn: 0.55, phone: [-0.62, -0.48] },
   { photo: 'orange-wedge', intro: true, x: 0.73, y: -0.5, z: 0.2, size: 0.95, turn: 2.5, flip: true, phone: [0.72, -0.66] },
   { photo: 'mint-leaf-a', intro: true, x: 0.43, y: 0.78, z: -0.8, size: 0.75, turn: -1 },

@@ -8,17 +8,15 @@ import Footer from './Footer'
 import { ProductGrid } from './Products'
 import Facts from './product/Facts'
 import Range from './product/Range'
-import Serves from './product/Serves'
 
 // Everything under the hero. Built after the bottle has landed, so the flight stays smooth.
-function Below({ product, index, bg, scroller }) {
+function Below({ product, index, scroller }) {
   const ref = useRef(null)
   const others = [1, 2, 3, 4].map((step) => productCollectionItems[(index + step) % productCollectionItems.length])
   useReveals(ref, scroller)
 
   return (
     <div ref={ref}>
-      <Serves product={product} bg={bg} scroller={scroller} />
       <Facts product={product} scroller={scroller} />
       <Range scroller={scroller} />
 
@@ -35,7 +33,6 @@ function Below({ product, index, bg, scroller }) {
 export default function ProductView({ slug, onClose, arrived }) {
   const viewRef = useRef(null)
   const holderRef = useRef(null)
-  const backRef = useRef(null)
   const progress = useRef(0)
   const index = productCollectionItems.findIndex((item) => item.slug === slug)
   const product = productCollectionItems[index]
@@ -59,7 +56,7 @@ export default function ProductView({ slug, onClose, arrived }) {
   }, [arrived])
 
   useEffect(() => {
-    backRef.current.focus({ preventScroll: true })
+    viewRef.current.focus({ preventScroll: true })
     document.title = `${product.name} | NTS preview`
   }, [product])
 
@@ -77,6 +74,7 @@ export default function ProductView({ slug, onClose, arrived }) {
     <div
       ref={viewRef}
       className="xp-view"
+      tabIndex={-1}
       style={{ '--bg': bg, '--ink': ink }}
       onScroll={() => {
         progress.current = viewRef.current.scrollTop / viewRef.current.clientHeight
@@ -89,7 +87,7 @@ export default function ProductView({ slug, onClose, arrived }) {
           <img className="xp-view__still" src={spirit.photo} alt={flat ? `${product.name} bottle` : ''} data-hidden={ready && !flat} />
           {!flat && <button type="button" className="xp-view__spin" aria-label="Spin the bottle" onClick={() => stage.current?.spin()} />}
           <div className="xp-view__bar">
-            <button ref={backRef} type="button" className="xp-view__back" onClick={onClose}>
+            <button type="button" className="xp-view__back" onClick={onClose}>
               ← All bottles
             </button>
             <strong>{[size, product.productText].filter(Boolean).join(' · ')}</strong>
@@ -97,7 +95,7 @@ export default function ProductView({ slug, onClose, arrived }) {
           </div>
         </section>
 
-        {landed && <Below product={product} index={index} bg={bg} scroller={viewRef} />}
+        {landed && <Below product={product} index={index} scroller={viewRef} />}
       </div>
     </div>
   )

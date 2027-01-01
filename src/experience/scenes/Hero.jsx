@@ -3,7 +3,9 @@ import { onPageReady } from '../../components/motion/pageReady'
 import { BOTTLES } from '../bottles'
 import { cover, gsap, ScrollTrigger, prefersReducedMotion, scrollToY } from '../motion'
 
-const HEADLINE = ['BOTTLED', 'IN GOA']
+// The old homepage's line. Wide screens split each line around the bottle, so no word
+// hides behind it. Phones stack it above the bottle.
+const HEADLINE = { wide: [['NTS', 'BLENDERS'], ['BUILT TO', 'POUR']], tall: ['NTS', 'BLENDERS', 'BUILT TO POUR'] }
 const LEAD = BOTTLES[0]
 
 // Tells the loader that the heavy work is over.
@@ -102,10 +104,13 @@ export default function Hero() {
     <section ref={sectionRef} className="xp-hero" data-mode={mode}>
       <div className="xp-hero__stage">
         <h1 className="xp-hero__title">
-          {HEADLINE.map((line) => (
-            <span key={line}>{line} </span>
+          {HEADLINE.wide.map((halves) => (
+            <span key={halves[0]}>{halves.join(' ')} </span>
           ))}
         </h1>
+        <p className="xp-hero__name">
+          NTS Blenders and Distillers <span>Since 1980</span>
+        </p>
         {mode !== 'static' && <canvas ref={canvasRef} className="xp-hero__canvas" aria-hidden="true" />}
         <img className="xp-hero__still" src={LEAD.photo} alt={`${LEAD.brand} ${LEAD.product} bottle`} />
         {mode === 'ready' && (

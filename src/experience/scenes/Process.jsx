@@ -2,9 +2,9 @@ import React from 'react'
 
 // Step text matches the operating steps on the current homepage.
 const STEPS = [
-  ['Prepare', 'Disciplined production flow, quality checks and practical batch control.', '/experience/thumbs/old-town-indian-blended-malt-whisky.webp', -6],
-  ['Bottle', 'Rotary washing, vacuum filling, cap sealing, inspection, labelling, printing and packing.', '/experience/thumbs/east-coast-premium-malt-whisky.webp', 1],
-  ['Dispatch', 'Bonded warehousing and highway access through Goa.', '/experience/thumbs/wanted-999-vsop-brandy.webp', 6],
+  ['Prepare', 'Disciplined production flow, quality checks and practical batch control.', '/experience/process/beach-hut.webp', -6],
+  ['Bottle', 'Rotary washing, vacuum filling, cap sealing, inspection, labelling, printing and packing.', '/experience/process/poolside.webp', 1],
+  ['Dispatch', 'Bonded warehousing and highway access through Goa.', '/experience/process/beach-rock.webp', 6],
 ]
 
 export default function Process() {

@@ -36,13 +36,20 @@ export function RollText({ children }) {
   )
 }
 
-// Ice cubes drifting at their own scroll speeds.
+// Ice cubes and bottles drifting at their own scroll speeds. `kind` is 'ice' or a bottle's slug.
 export function Floaties({ items }) {
   return (
     <div className="xp-floaties" aria-hidden="true">
       {items.map(([kind, left, top, size, speed, turn], index) => (
         <span key={index} data-float={speed} style={{ left: `${left}%`, top: `${top}%`, width: `${size}vmin` }}>
-          <i className={`xp-float xp-float--${kind}`} style={{ '--turn': `${turn}deg`, animationDelay: `${index * -0.7}s` }} />
+          <i
+            className={`xp-float xp-float--${kind === 'ice' ? 'ice' : 'bottle'}`}
+            style={{
+              '--turn': `${turn}deg`,
+              animationDelay: `${index * -0.7}s`,
+              backgroundImage: kind === 'ice' ? undefined : `url(/experience/thumbs/${kind}.webp)`,
+            }}
+          />
         </span>
       ))}
     </div>

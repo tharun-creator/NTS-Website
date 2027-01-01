@@ -12,14 +12,13 @@ const BELT = [...new Set([...ON_BELT, ...productCollectionItems.filter((item) =>
 const CAPACITY = facilityStats.slice(1)
 
 const hop = (event) => {
+  if (event.pointerType !== 'mouse') return
   const image = event.currentTarget.firstElementChild
   if (gsap.isTweening(image)) return
-  const big = event.type === 'click'
   gsap
     .timeline()
-    .to(image, { yPercent: big ? -42 : -16, rotation: big ? 180 : -6, duration: big ? 0.4 : 0.25, ease: 'power2.out' })
-    .to(image, { yPercent: 0, rotation: big ? 360 : 0, duration: big ? 0.45 : 0.4, ease: 'bounce.out' })
-    .set(image, { rotation: 0 })
+    .to(image, { yPercent: -16, rotation: -6, duration: 0.25, ease: 'power2.out' })
+    .to(image, { yPercent: 0, rotation: 0, duration: 0.4, ease: 'bounce.out' })
 }
 
 export default function Line() {
@@ -27,10 +26,20 @@ export default function Line() {
   const fillRef = useRef(null)
   const bottleRef = useRef(null)
   const conveyorRef = useRef(null)
-  useBelt(beltRef, { speed: 60, onMove: (distance) => conveyorRef.current.move(distance) })
+  useBelt(beltRef, { speed: 60, drag: true, onMove: (distance) => conveyorRef.current.move(distance) })
 
   useGsap(fillRef, () => {
     const steps = fillRef.current.querySelectorAll('[data-step]')
+    const section = fillRef.current
+    const cards = section.querySelectorAll('.xp-fill__cards > li')
+    // Phones pin the bottle and show one card at a time under it.
+    const compact = window.matchMedia('(max-width: 820px)')
+    const pin = () => {
+      section.toggleAttribute('data-pinned', compact.matches)
+      ScrollTrigger.refresh()
+    }
+    section.toggleAttribute('data-pinned', compact.matches)
+    compact.addEventListener('change', pin)
     let progress = 0
     const trigger = ScrollTrigger.create({
       trigger: fillRef.current,
@@ -46,12 +55,22 @@ export default function Line() {
       const box = fillRef.current.getBoundingClientRect()
       if (box.bottom < 0 || box.top > window.innerHeight) return
       bottleRef.current.draw(progress, time)
-      const lit = Math.floor(((progress - 0.17) / 0.26) * steps.length)
+      const through = Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight)))
+      const shown = Math.min(cards.length - 1, Math.floor(through * cards.length))
+      cards.forEach((card, index) => card.toggleAttribute('data-on', index === shown))
+      const lit = compact.matches
+        ? Math.floor(((through - 0.27) / 0.16) * steps.length)
+        : Math.floor(((progress - 0.17) / 0.26) * steps.length)
       steps.forEach((step, index) => step.toggleAttribute('data-off', index > lit))
     }
     gsap.ticker.add(tick)
     bottleRef.current.draw(progress, 0)
-    return () => gsap.ticker.remove(tick)
+    tick(0)
+    return () => {
+      gsap.ticker.remove(tick)
+      compact.removeEventListener('change', pin)
+      section.removeAttribute('data-pinned')
+    }
   })
 
   return (
@@ -69,9 +88,9 @@ export default function Line() {
           {[0, 1].map((half) => (
             <div key={half} aria-hidden={half === 1}>
               {BELT.map((slug) => (
-                <button key={slug} type="button" tabIndex={-1} onPointerEnter={hop} onClick={hop}>
-                  <img src={`/experience/thumbs/${slug}.webp`} alt="" />
-                </button>
+                <a key={slug} href={`/preview/products/${slug}`} tabIndex={-1} draggable={false} onPointerEnter={hop}>
+                  <img src={`/experience/thumbs/${slug}.webp`} alt="" draggable={false} />
+                </a>
               ))}
             </div>
           ))}
@@ -79,6 +98,7 @@ export default function Line() {
         <Conveyor ref={conveyorRef} />
       </div>
       <div ref={fillRef} className="xp-fill">
+        <div className="xp-fill__stage">
         <div className="xp-fill__bottle">
           <FillingBottle ref={bottleRef} />
         </div>
@@ -131,6 +151,7 @@ export default function Line() {
             </article>
           </li>
         </ol>
+        </div>
       </div>
     </section>
   )

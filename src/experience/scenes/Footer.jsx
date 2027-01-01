@@ -31,6 +31,10 @@ const FLOATIES = [
   ['ice', 2, 46, 14, -30, 16],
   ['ice', 82, 58, 24, -20, -10],
   ['ice', 70, 8, 9, -45, 30],
+  ['old-town-indian-blended-malt-whisky', 66, 16, 34, -30, 14],
+  ['wanted-999-vsop-brandy', 80, 40, 30, -16, -16],
+  ['east-coast-premium-malt-whisky', 52, 62, 28, -24, 10],
+  ['zipper-orange-vodka', 88, 6, 24, -40, -10],
 ]
 
 const reopenAgeGate = () => {

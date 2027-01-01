@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { onPageReady } from '../../components/motion/pageReady'
-import { BOTTLES } from '../bottles'
 import { gsap, DUR, prefersReducedMotion, scrollToId } from '../motion'
 import { RollText } from '../ui/Controls'
 
@@ -31,6 +30,18 @@ export default function SiteNav({ onLeave }) {
     })
   }, [])
 
+  // The tag is large at the top of a page and steps back once reading starts.
+  useEffect(() => {
+    const header = headerRef.current
+    const fit = (event) => {
+      const node = event.target === document ? document.documentElement : event.target
+      if (node !== document.documentElement && !node.classList?.contains('xp-view')) return
+      header.dataset.compact = node.scrollTop > 80
+    }
+    window.addEventListener('scroll', fit, { capture: true, passive: true })
+    return () => window.removeEventListener('scroll', fit, { capture: true })
+  }, [])
+
   // The menu wipes open in a circle grown from the button.
   useEffect(() => {
     const menu = menuRef.current
@@ -56,11 +67,6 @@ export default function SiteNav({ onLeave }) {
       menu.querySelectorAll('[data-rise]'),
       { yPercent: 115 },
       { yPercent: 0, duration: DUR.base * still, ease: 'xpOut', stagger: 0.06 * still, delay: 0.3 * still, overwrite: true }
-    )
-    gsap.fromTo(
-      menu.querySelectorAll('[data-tile]'),
-      { scale: 0.6, autoAlpha: 0 },
-      { scale: 1, autoAlpha: 1, duration: DUR.base * still, ease: 'xpOut', stagger: 0.04 * still, delay: 0.5 * still, overwrite: true }
     )
     const escape = (event) => {
       if (event.key !== 'Escape') return
@@ -100,16 +106,6 @@ export default function SiteNav({ onLeave }) {
             </a>
           ))}
         </nav>
-        <p className="xp-kicker">Our bottles</p>
-        <ul>
-          {BOTTLES.map((bottle) => (
-            <li key={bottle.slug} data-tile>
-              <a href={`/preview/products/${bottle.slug}`} aria-label={`${bottle.brand} ${bottle.product}`}>
-                <img src={bottle.photo} alt="" loading="lazy" />
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <span className="xp-burger-slot">

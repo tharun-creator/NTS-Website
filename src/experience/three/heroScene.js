@@ -52,31 +52,44 @@ function createHeadline(headline) {
   mesh.position.z = HEADLINE_Z
 
   const draw = (width, height) => {
-    // Tall screens get one word per line so the type stays large.
     const portrait = width < height * 0.8
-    const lines = portrait ? headline.join(' ').split(' ') : headline
     canvas.width = 2048
     canvas.height = Math.round(2048 * (height / width))
     const context = canvas.getContext('2d')
     context.fillStyle = BLACK
-    context.textAlign = 'center'
     context.textBaseline = 'alphabetic'
     const font = (size) => `400 ${size}px Anton, Impact, sans-serif`
     context.font = font(100)
-    const widest = Math.max(...lines.map((line) => context.measureText(line).width))
-    // Landscape follows the reference: 21vw for the first line, 18.3vw for the second.
-    let sizes = portrait
-      ? lines.map(() => (100 * canvas.width * 0.88) / widest)
-      : lines.map((_, index) => canvas.width * (index ? 0.183 : 0.21))
-    const block = sizes.reduce((sum, size) => sum + size * 0.9, 0)
-    const fit = Math.min(1, (canvas.height * (portrait ? 0.5 : 0.8)) / block)
-    sizes = sizes.map((size) => size * fit)
-    let y = portrait ? canvas.height * 0.13 : (canvas.height - block * fit) / 2
-    lines.forEach((line, index) => {
-      context.font = font(sizes[index])
-      context.fillText(line, canvas.width / 2, y + sizes[index] * 0.88)
-      y += sizes[index] * 0.9
-    })
+    // The font size at which `text` is `room` pixels wide.
+    const fill = (text, room) => (100 * room) / context.measureText(text).width
+    const middle = canvas.width / 2
+
+    if (portrait) {
+      // Every line spans the screen, except that none is taller than the longest word's.
+      const most = fill('BLENDERS', canvas.width * 0.9)
+      const sizes = headline.tall.map((line) => Math.min(most, fill(line, canvas.width * 0.9)))
+      context.textAlign = 'center'
+      let y = canvas.height * 0.11
+      headline.tall.forEach((line, index) => {
+        context.font = font(sizes[index])
+        context.fillText(line, middle, y + sizes[index] * 0.88)
+        y += sizes[index] * 0.98
+      })
+    } else {
+      const gap = canvas.width * 0.075
+      const room = middle - gap - canvas.width * 0.025
+      let size = Math.min(...headline.wide.flat().map((half) => fill(half, room)))
+      size = Math.min(size, canvas.height * 0.34)
+      let y = (canvas.height - size * 1.8) / 2
+      context.font = font(size)
+      headline.wide.forEach(([left, right]) => {
+        context.textAlign = 'right'
+        context.fillText(left, middle - gap, y + size * 0.88)
+        context.textAlign = 'left'
+        context.fillText(right, middle + gap, y + size * 0.88)
+        y += size * 0.9
+      })
+    }
     texture.dispose()
     texture.needsUpdate = true
     mesh.scale.set(width, height, 1)
@@ -174,7 +187,7 @@ export async function createHeroScene(canvas, { spirit, headline }) {
     const narrow = camera.aspect < 0.8
     rig.position.set(
       -tilt * (narrow ? halfWidth * 0.18 : Math.min(1.1, halfWidth * 0.4)),
-      (Math.sin(time * 1.1) * 0.05 - (narrow ? halfHeight * 0.2 : 0)) * (1 - tilt) + tilt * 0.85 + (1 - intro) * halfHeight * 2.2,
+      (Math.sin(time * 1.1) * 0.05 - (narrow ? halfHeight * 0.32 : 0)) * (1 - tilt) + tilt * 0.85 + (1 - intro) * halfHeight * 2.2,
       0
     )
     rig.rotation.set(
@@ -182,7 +195,7 @@ export async function createHeroScene(canvas, { spirit, headline }) {
       0,
       -tilt * 1.85 + Math.sin(time * 0.7) * 0.015 * (1 - tilt)
     )
-    const size = Math.min(1.08, (halfHeight * (narrow ? 1.28 : 1.5)) / BOTTLE_HEIGHT) * (1 - tilt * (narrow ? 0.48 : 0.14))
+    const size = Math.min(1.08, (halfHeight * (narrow ? 1.18 : 1.5)) / BOTTLE_HEIGHT) * (1 - tilt * (narrow ? 0.48 : 0.14))
     rig.scale.setScalar(size)
     bottle.group.rotation.y = (1 - intro) * 5 + pointer.x * 0.35 * (1 - tilt) + Math.sin(time * 0.5) * 0.12 * (1 - tilt)
 
@@ -196,7 +209,8 @@ export async function createHeroScene(canvas, { spirit, headline }) {
     const pouring = ramp(progress, 0.47, 0.54) * (1 - ramp(progress, 0.76, 0.82))
 
     // The liquid rises to meet the pour, then follows the next section up.
-    const rising = screen * (1.06 - 0.26 * ramp(progress, 0.47, 0.6))
+    // Phones get a deeper pool.
+    const rising = screen * (1.06 - (narrow ? 0.46 : 0.26) * ramp(progress, 0.47, 0.6))
     const target = Math.min(rising, edge + screen * 0.035)
     const level = progress > 0.46 ? water.settle(target, screen, delta) : water.settle(screen * 1.2, screen, delta)
     water.mesh.visible = level < screen * 1.04

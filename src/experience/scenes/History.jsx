@@ -33,6 +33,9 @@ export default function History() {
   const [era, setEra] = useState(0)
 
   useGsap(ref, () => {
+    // Phones read it top to bottom; the sideways pin is for wider screens.
+    const media = gsap.matchMedia()
+    media.add('(min-width: 761px)', () => {
     const section = ref.current
     const track = section.querySelector('[data-track]')
     const bar = section.querySelector('[data-bar]')
@@ -82,6 +85,8 @@ export default function History() {
       section.classList.remove('is-sideways')
       tweenRef.current = null
     }
+    })
+    return () => media.revert()
   })
 
   const step = (by) => {
