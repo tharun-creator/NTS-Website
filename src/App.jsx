@@ -21,6 +21,7 @@ import { getSeoRoute } from './data/seoRoutes'
 
 const ProductCollectionPage = lazy(() => import('./components/ProductCollectionPage'))
 const LegalPage = lazy(() => import('./components/LegalPage'))
+const ExperiencePage = lazy(() => import('./experience/ExperiencePage'))
 
 function useSmoothParallax() {
   useEffect(() => {
@@ -289,6 +290,16 @@ export default function App() {
   useSmoothParallax()
 
   const path = window.location.pathname
+
+  // The demo is the whole site: old addresses land on it.
+  if (__DEMO__) {
+    if (path !== '/' && !path.startsWith('/preview/products/')) window.history.replaceState(null, '', '/')
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#030303]" />}>
+        <ExperiencePage />
+      </Suspense>
+    )
+  }
 
   if (path === '/products') {
     return (

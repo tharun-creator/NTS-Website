@@ -656,12 +656,14 @@ export default function AgeGate() {
               </div>
 
               <div className="flex flex-col gap-3 border-t border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-                <a
-                  href={activeLegalCopy.fullPath}
-                  className="inline-flex min-h-11 items-center justify-center border border-white/22 px-5 font-mono text-[11px] font-black uppercase tracking-[0.2em] text-white transition-colors hover:border-white hover:bg-white hover:text-black"
-                >
-                  Open full page
-                </a>
+                {!__DEMO__ && (
+                  <a
+                    href={activeLegalCopy.fullPath}
+                    className="inline-flex min-h-11 items-center justify-center border border-white/22 px-5 font-mono text-[11px] font-black uppercase tracking-[0.2em] text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                  >
+                    Open full page
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={() => setLegalPanel(null)}

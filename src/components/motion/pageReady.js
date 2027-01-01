@@ -9,7 +9,7 @@ export const prefersReducedMotion = () =>
 // loader is going to run (homepage, first visit this session, motion allowed).
 export const LOADER_PENDING =
   typeof window !== 'undefined' &&
-  window.location.pathname === '/' &&
+  ['/', '/preview'].includes(window.location.pathname) &&
   !prefersReducedMotion() &&
   !window.sessionStorage.getItem(SEEN_KEY)
 
