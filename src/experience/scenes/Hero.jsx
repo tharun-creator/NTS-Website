@@ -55,7 +55,7 @@ export default function Hero() {
           drawn = true
           announce()
         }
-        sectionRef.current.dataset.started = progress > 0.04 ? 'true' : 'false'
+        sectionRef.current.dataset.started = progress > 0.06 ? 'true' : 'false'
       }
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting
@@ -95,8 +95,7 @@ export default function Hero() {
 
   const openBottle = () => {
     const section = sectionRef.current
-    // Where the cap comes off: 42% through the bottle's part of the scroll.
-    scrollToY(section.offsetTop + window.innerHeight * 2.4 * 0.42)
+    scrollToY(section.offsetTop + (section.offsetHeight - window.innerHeight) * 0.42)
   }
 
   return (

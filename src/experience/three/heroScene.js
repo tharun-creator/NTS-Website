@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { createBottle, BOTTLE_HEIGHT } from './bottle'
-import { createBackWave, createDroplets, createRibbon, createStream, createWater } from './liquid'
+import { createDroplets, createRibbon, createStream, createWater } from './liquid'
 import { createIngredients } from './ingredients'
 
 const ORANGE = '#E9542E'
@@ -10,10 +10,6 @@ const CAMERA_Z = 13
 const HEADLINE_Z = -2.2
 // The water stands in front of the bottle, so the bottle is seen through it.
 const WATER_Z = 1.5
-const BACK_Z = -0.8
-// Screen heights of scrolling: the whole hero, and the part the bottle acts over.
-const SPAN = 3.6
-const ACT = 2.4
 
 const clamp = (value) => Math.min(1, Math.max(0, value))
 const ramp = (value, from, to) => {
@@ -139,11 +135,9 @@ export async function createHeroScene(canvas, { spirit, headline }) {
   const water = createWater({ segments: small ? 80 : 160 })
   water.mesh.position.z = WATER_Z
   const droplets = createDroplets(small ? 14 : 28)
-  const back = createBackWave()
-  back.mesh.position.z = BACK_Z
   const rig = new THREE.Group()
   rig.add(bottle.group, ribbon.mesh)
-  scene.add(glow, title.mesh, back.mesh, rig, ingredients.group, stream.mesh, water.mesh, droplets.mesh)
+  scene.add(glow, title.mesh, rig, ingredients.group, stream.mesh, water.mesh, droplets.mesh)
 
   const halfHeightAt = (z) => Math.tan((FOV * Math.PI) / 360) * (CAMERA_Z - z)
   let halfHeight = halfHeightAt(0)
@@ -169,12 +163,7 @@ export async function createHeroScene(canvas, { spirit, headline }) {
 
   // `progress` runs 0 to 1 across the pinned hero. `edge` is the top of the
   // next section in canvas pixels; the water surface rides on it.
-  const render = (travel, time, delta, intro = 1, edge = Infinity) => {
-    const scrolled = travel * SPAN
-    // The bottle's story finishes first; the extra distance belongs to the waves.
-    const progress = Math.min(1, scrolled / ACT)
-    const rise = ramp(scrolled, 0.47 * ACT, 2.6)
-    const lift = clamp(scrolled / 2.6)
+  const render = (progress, time, delta, intro = 1, edge = Infinity) => {
     const open = ramp(progress, 0.1, 0.24)
     const burst = ramp(progress, 0.14, 0.46)
     const tilt = ramp(progress, 0.32, 0.52)
@@ -185,7 +174,7 @@ export async function createHeroScene(canvas, { spirit, headline }) {
     const narrow = camera.aspect < 0.8
     rig.position.set(
       -tilt * (narrow ? halfWidth * 0.18 : Math.min(1.1, halfWidth * 0.4)),
-      (Math.sin(time * 1.1) * 0.05 - (narrow ? halfHeight * 0.2 : 0)) * (1 - tilt) + tilt * 0.85 + (1 - intro) * halfHeight * 2.2 + rise * 0.4,
+      (Math.sin(time * 1.1) * 0.05 - (narrow ? halfHeight * 0.2 : 0)) * (1 - tilt) + tilt * 0.85 + (1 - intro) * halfHeight * 2.2,
       0
     )
     rig.rotation.set(
@@ -193,7 +182,7 @@ export async function createHeroScene(canvas, { spirit, headline }) {
       0,
       -tilt * 1.85 + Math.sin(time * 0.7) * 0.015 * (1 - tilt)
     )
-    const size = Math.min(1.08, (halfHeight * (narrow ? 0.98 : 1.5)) / BOTTLE_HEIGHT) * (1 - tilt * (narrow ? 0.34 : 0.14))
+    const size = Math.min(1.08, (halfHeight * (narrow ? 1.28 : 1.5)) / BOTTLE_HEIGHT) * (1 - tilt * (narrow ? 0.48 : 0.14))
     rig.scale.setScalar(size)
     bottle.group.rotation.y = (1 - intro) * 5 + pointer.x * 0.35 * (1 - tilt) + Math.sin(time * 0.5) * 0.12 * (1 - tilt)
 
@@ -207,20 +196,12 @@ export async function createHeroScene(canvas, { spirit, headline }) {
     const pouring = ramp(progress, 0.47, 0.54) * (1 - ramp(progress, 0.76, 0.82))
 
     // The liquid rises to meet the pour, then follows the next section up.
-    const rising = screen * (1.06 - 0.46 * rise)
+    const rising = screen * (1.06 - 0.26 * ramp(progress, 0.47, 0.6))
     const target = Math.min(rising, edge + screen * 0.035)
-    const level = rise > 0 ? water.settle(target, screen, delta) : water.settle(screen * 1.2, screen, delta)
+    const level = progress > 0.46 ? water.settle(target, screen, delta) : water.settle(screen * 1.2, screen, delta)
     water.mesh.visible = level < screen * 1.04
     const surface = 1 - (2 * level) / screen
     const waterHalf = halfHeightAt(WATER_Z)
-    back.mesh.visible = rise > 0
-    if (back.mesh.visible) {
-      const behind = Math.min(screen * (0.98 - 0.42 * rise), edge + screen * 0.02)
-      const backHalf = halfHeightAt(BACK_Z)
-      back.update((1 - (2 * behind) / screen) * backHalf, backHalf * camera.aspect, backHalf, time)
-    }
-    const headlineHalf = halfHeightAt(HEADLINE_Z)
-    title.mesh.position.y = lift * headlineHalf * 0.22
     // The same screen height, measured where the stream falls.
     const floor = water.mesh.visible ? surface * halfHeight - 0.1 : -halfHeight - 0.5
     const landing = stream.update(mouth, axis, floor, pouring, time)
@@ -230,7 +211,7 @@ export async function createHeroScene(canvas, { spirit, headline }) {
     if (water.mesh.visible) water.update(surface * waterHalf, waterHalf * camera.aspect, waterHalf, time)
     droplets.update(water.splash.x, surface * waterHalf, WATER_Z + 0.05, hit, time)
     ribbon.update(ramp(progress, 0.11, 0.25), ramp(progress, 0.25, 0.38), time)
-    ingredients.update({ intro, burst, lift, halfWidth, halfHeight, time, pointer })
+    ingredients.update({ intro, burst, halfWidth, halfHeight, time, pointer })
     ingredients.group.position.y = -ramp(progress, 0.6, 0.95) * halfHeight * 0.35
 
     renderer.render(scene, camera)

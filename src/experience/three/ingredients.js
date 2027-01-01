@@ -197,7 +197,7 @@ export async function createIngredients({ small = false } = {}) {
   group.add(spray.mesh)
   const peels = items.filter((item) => item.peel).map((item) => item.mesh)
 
-  const update = ({ intro, burst, lift = 0, halfWidth, halfHeight, time, pointer }) => {
+  const update = ({ intro, burst, halfWidth, halfHeight, time, pointer }) => {
     items.forEach((item) => {
       const local = item.intro ? clamp(intro) : clamp((burst - item.delay) / (1 - item.delay))
       const out = 1 - (1 - local) ** 3
@@ -209,9 +209,7 @@ export async function createIngredients({ small = false } = {}) {
       item.mesh.scale.set(item.flip ? -scale : scale, scale, scale)
       item.mesh.position.set(
         item.x * halfWidth * spread + pointer.x * 0.07 * (item.z + 1.4),
-        item.y * halfHeight * spread + Math.sin(time * 1.3 + item.phase) * 0.07 - pointer.y * 0.05 * (item.z + 1.4) +
-          // Parallax: the nearer a piece is, the faster it drifts up.
-          lift * halfHeight * Math.max(0.05, 0.12 + (item.z + 1.4) * 0.14),
+        item.y * halfHeight * spread + Math.sin(time * 1.3 + item.phase) * 0.07 - pointer.y * 0.05 * (item.z + 1.4),
         item.z * (item.intro ? 1 : out)
       )
       pose(item, time, out)

@@ -137,55 +137,6 @@ export function createWater({ segments = 160 } = {}) {
 }
 
 /** Drops thrown up where the pour hits the water. */
-// A second, softer wave behind the bottle. It rises more slowly than the front
-// one, and is a flat shader so it costs next to nothing.
-export function createBackWave() {
-  const uniforms = {
-    uTime: { value: 0 },
-    uY: { value: 0 },
-    uHalfWidth: { value: 1 },
-    uHalfHeight: { value: 1 },
-    uTop: { value: new THREE.Color('#f59a34') },
-    uDeep: { value: new THREE.Color(DEEP) },
-    uRim: { value: new THREE.Color(RIM) },
-  }
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `
-      uniform float uTime, uY, uHalfWidth, uHalfHeight;
-      varying float vDepth;
-      void main() {
-        float x = position.x * uHalfWidth * 2.1;
-        float wave = 0.09 * (0.6 * sin(1.4 * x - 0.8 * uTime + 2.0) + 0.4 * sin(2.9 * x + 1.1 * uTime));
-        float y = position.y > 0.0 ? uY + wave : uY - uHalfHeight * 2.4;
-        vDepth = (uY - y) / (uHalfHeight * 2.0);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(x, y, 0.0, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uTop, uDeep, uRim;
-      varying float vDepth;
-      void main() {
-        vec3 color = mix(uTop, uDeep, smoothstep(0.02, 0.42, vDepth));
-        float rim = vDepth / 0.005;
-        color += uRim * exp(-rim * rim) * 0.35;
-        gl_FragColor = vec4(color, 1.0);
-        #include <colorspace_fragment>
-      }
-    `,
-  })
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 120, 1), material)
-  mesh.frustumCulled = false
-  mesh.visible = false
-  const update = (y, halfWidth, halfHeight, time) => {
-    uniforms.uY.value = y
-    uniforms.uHalfWidth.value = halfWidth
-    uniforms.uHalfHeight.value = halfHeight
-    uniforms.uTime.value = time
-  }
-  return { mesh, update }
-}
-
 export function createDroplets(total = 28) {
   const material = new THREE.MeshPhysicalMaterial({
     color: '#e98a24',

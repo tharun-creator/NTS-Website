@@ -31,7 +31,7 @@
 
 .xp-hero {
   position: relative;
-  height: 460vh;
+  height: 340vh;
   background: var(--xp-orange);
 }
 
@@ -2542,5 +2542,72 @@ html.lenis {
 @media (prefers-reduced-motion: reduce) {
   .xp-panel__sheet {
     animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* A smaller corner tab, so it covers less of the text scrolling under it. */
+  .xp .xp-tag {
+    width: 60px;
+    height: 86px;
+    padding: 7px 4px;
+  }
+
+  /* Out of the way of the larger bottle. */
+  .xp-hero__tap {
+    left: auto;
+    right: 14px;
+    bottom: 5%;
+    width: 80px;
+    height: 80px;
+  }
+
+  .xp-hero__still {
+    height: 66%;
+    top: 60%;
+  }
+
+  /* One era per screen, so no line runs off the side. */
+  .is-sideways .xp-history__track article {
+    width: 100vw;
+    min-width: 0;
+  }
+
+  /* Photos stay under the words. */
+  .xp-history.is-sideways .xp-history__photos img.is-tall:last-child {
+    top: auto;
+  }
+
+  .xp-selector__stage {
+    min-height: 60svh;
+  }
+}
+
+/* Fingers need about 44px. */
+@media (pointer: coarse) {
+  .xp a[href^='mailto:'],
+  .xp a[href^='tel:'],
+  .xp-contact a,
+  .xp-selector__nav .xp-pill {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .xp-footer address a,
+  .xp-footer__legal a,
+  .xp-footer__legal button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .xp .xp-footer__mid {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .xp-footer__legal div {
+    row-gap: 0;
   }
 }
