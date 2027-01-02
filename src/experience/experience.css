@@ -1811,46 +1811,6 @@ html.lenis {
   }
 }
 
-/* The 3D bottles stay put across the screen while the cards scroll over them. */
-.xp-fill__bottle {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-}
-
-.xp-fill__bottle canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.xp-fill__still {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 70%;
-  width: 48%;
-  padding-left: 2vw;
-}
-
-.xp-fill__still img {
-  min-width: 0;
-  max-height: 60%;
-  flex: 1;
-  object-fit: contain;
-}
-
-.xp .xp-fill__cards {
-  position: relative;
-  z-index: 1;
-  width: 50%;
-  margin: -100vh 0 0 50%;
-  margin-top: -100svh;
-  padding-right: 4vw;
-}
-
 .xp-bottle__empty {
   filter: grayscale(1) brightness(2.4) contrast(0.85);
   opacity: 0.34;
@@ -1860,73 +1820,6 @@ html.lenis {
   fill: none;
   stroke: #ffb648;
   stroke-width: 5;
-}
-
-.xp .xp-fill__cards > li {
-  display: flex;
-  align-items: center;
-  min-height: 115vh;
-}
-
-.xp .xp-fill__cards > li:last-child {
-  min-height: 130vh;
-}
-
-.xp-fill__cards article {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-  width: 100%;
-  max-width: 560px;
-  padding: clamp(24px, 3vw, 48px);
-  border-radius: 28px;
-  background: var(--xp-black);
-  color: var(--xp-white);
-  font-size: var(--t-body);
-}
-
-.xp-fill__cards h3 {
-  font: 400 clamp(2.4rem, 4.6vw, 4.6rem) / 0.95 var(--xp-display);
-  text-transform: uppercase;
-}
-
-.xp .xp-fill__cards ul {
-  width: 100%;
-}
-
-.xp-fill__cards ul li {
-  padding: 0.4em 0;
-  border-bottom: 1px solid rgb(255 255 255 / 0.15);
-  font: 400 1.35rem var(--xp-display);
-  text-transform: uppercase;
-  transition: opacity 0.3s, color 0.3s;
-}
-
-.xp-fill__cards ul li::before {
-  content: '\2713';
-  margin-right: 0.7em;
-  color: var(--xp-orange);
-}
-
-.xp-fill__cards ul li[data-off] {
-  opacity: 0.25;
-}
-
-.xp-fill__cards dl {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.xp-fill__cards dt {
-  color: var(--xp-grey);
-}
-
-.xp-fill__cards dd {
-  color: var(--xp-orange);
-  font: 400 clamp(2.4rem, 4vw, 4rem) / 1 var(--xp-display);
-  text-transform: uppercase;
 }
 
 /* Bottle selector */
@@ -2480,10 +2373,6 @@ html.lenis {
   object-fit: cover;
 }
 
-.xp-fill__stage {
-  display: contents;
-}
-
 .xp-float--bottle {
   background: center / contain no-repeat;
   opacity: 0.7;
@@ -2496,97 +2385,6 @@ html.lenis {
 }
 
 @media (max-width: 820px) {
-  .xp-fill {
-    padding: 0 0 6vh;
-  }
-
-  .xp-fill__bottle {
-    position: static;
-    height: 56svh;
-  }
-
-  .xp-fill__still {
-    width: 100%;
-    height: 100%;
-    padding: 0;
-  }
-
-  .xp .xp-fill__cards {
-    width: auto;
-    margin: 0;
-    padding: 0 16px;
-  }
-
-  .xp .xp-fill__cards > li,
-  .xp .xp-fill__cards > li:last-child {
-    min-height: 0;
-    padding-block: 10px;
-  }
-
-  .xp-fill__cards article {
-    gap: 10px;
-    padding: 22px;
-  }
-
-  .xp-fill__cards h3 {
-    font-size: 2.2rem;
-  }
-
-  .xp-fill__cards ul li {
-    padding: 0.2em 0;
-    font-size: 1rem;
-  }
-
-  .xp-fill__cards dd {
-    font-size: 2rem;
-  }
-
-  /* Pinned: bottle on top, one card at a time below, nothing sliding under it. */
-  .xp-fill[data-pinned] {
-    height: 480svh;
-    padding-bottom: 0;
-  }
-
-  .xp-fill[data-pinned] .xp-fill__stage {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    height: 100svh;
-  }
-
-  .xp-fill[data-pinned] .xp-fill__bottle {
-    flex: none;
-    height: 50svh;
-  }
-
-  .xp .xp-fill[data-pinned] .xp-fill__cards {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .xp .xp-fill[data-pinned] .xp-fill__cards > li {
-    position: absolute;
-    inset: 0 16px;
-    align-items: flex-start;
-    opacity: 0;
-    visibility: hidden;
-    translate: 0 32px;
-    transition: opacity 0.35s, translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
-  }
-
-  .xp .xp-fill[data-pinned] .xp-fill__cards > li[data-on] {
-    opacity: 1;
-    visibility: visible;
-    translate: 0 0;
-  }
-
-  .xp-fill[data-pinned] ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 14px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -2711,4 +2509,320 @@ html.lenis {
 
 .xp-hero[data-started='true'] .xp-hero__name {
   opacity: 0;
+}
+
+/* The bottle scene: story backdrops, 3D bottles, then the cards. Without motion
+   it simply reads down the page; `data-live` pins it to the screen. */
+.xp-fill__bottle {
+  position: relative;
+  height: 90svh;
+  overflow: hidden;
+}
+
+.xp-fill__bottle canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xp-fill__still {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 78%;
+  padding: 0 10vw;
+}
+
+.xp-fill__still img {
+  min-width: 0;
+  max-height: 70%;
+  max-width: 14%;
+  flex: 1;
+  object-fit: contain;
+}
+
+/* Soft edges, so each scene melts into the orange above and below. */
+.xp-backdrops {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 11%, #000 92%, transparent);
+  mask-image: linear-gradient(transparent, #000 11%, #000 92%, transparent);
+}
+
+.xp-backdrops svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.xp-backdrops [data-depth] {
+  transform: translate3d(0, calc((0.5 - var(--drift, 0.5)) * var(--depth) * 1px), 0);
+}
+
+.xp-backdrops .xp-belt-run {
+  animation: xp-belt-run 9s linear infinite;
+}
+
+.xp-backdrops .xp-fill-head {
+  animation: xp-fill-head 1.8s ease-in-out infinite;
+}
+
+@keyframes xp-belt-run {
+  to {
+    transform: translateX(200px);
+  }
+}
+
+@keyframes xp-fill-head {
+  50% {
+    transform: translateY(26px);
+  }
+}
+
+.xp .xp-fill__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 16px 4vw 6vh;
+}
+
+.xp-fill__cards article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  height: 100%;
+  padding: clamp(22px, 2.4vw, 36px);
+  border-radius: 28px;
+  background: var(--xp-black);
+  color: var(--xp-white);
+  font-size: var(--t-body);
+}
+
+.xp-fill__cards h3 {
+  font: 400 clamp(2.2rem, 3.4vw, 3.6rem) / 0.95 var(--xp-display);
+  text-transform: uppercase;
+}
+
+.xp .xp-fill__cards ul {
+  width: 100%;
+}
+
+.xp-fill__cards ul li {
+  padding: 0.35em 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.15);
+  font: 400 1.2rem var(--xp-display);
+  text-transform: uppercase;
+  transition: opacity 0.3s, color 0.3s;
+}
+
+.xp-fill__cards ul li::before {
+  content: '\2713';
+  margin-right: 0.7em;
+  color: var(--xp-orange);
+}
+
+.xp-fill__cards ul li[data-off] {
+  opacity: 0.25;
+}
+
+.xp-fill__cards dl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xp-fill__cards dt {
+  color: var(--xp-grey);
+}
+
+.xp-fill__cards dd {
+  color: var(--xp-orange);
+  font: 400 clamp(2.2rem, 3vw, 3.2rem) / 1 var(--xp-display);
+  text-transform: uppercase;
+}
+
+.xp-fill[data-live] {
+  height: 560svh;
+}
+
+.xp-fill[data-live] .xp-fill__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.xp-fill[data-live] .xp-fill__bottle {
+  height: 100%;
+}
+
+.xp .xp-fill[data-live] .xp-fill__cards {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+
+.xp .xp-fill[data-live] .xp-fill__cards > li {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3vw;
+  display: flex;
+  align-items: center;
+  width: min(380px, 26vw);
+  visibility: hidden;
+  will-change: transform;
+}
+
+.xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(2) {
+  right: 3vw;
+  left: auto;
+}
+
+.xp-fill[data-live] .xp-fill__cards article {
+  height: auto;
+  pointer-events: auto;
+}
+
+/* The last card is a low, wide panel, clear of the five bottles. */
+.xp .xp-fill[data-live] .xp-fill__cards > li:last-child {
+  right: 4vw;
+  align-items: flex-end;
+  width: auto;
+  padding-bottom: 3svh;
+}
+
+.xp-fill[data-live] .xp-fill__cards > li:last-child article {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 28px;
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 20px 32px;
+  text-align: center;
+}
+
+.xp-fill[data-live] .xp-fill__cards > li:last-child .xp-kicker {
+  display: none;
+}
+
+.xp-fill[data-live] .xp-fill__cards > li:last-child p {
+  flex-basis: 100%;
+  order: 2;
+}
+
+.xp-fill[data-live] .xp-fill__cards > li:last-child h3 {
+  order: 1;
+}
+
+.xp-fill[data-live] .xp-fill__cards > li:last-child a {
+  order: 3;
+}
+
+@media (max-width: 820px) {
+  .xp-fill__bottle {
+    height: 60svh;
+  }
+
+  .xp .xp-fill__cards {
+    padding-inline: 16px;
+  }
+
+  .xp-fill__cards h3 {
+    font-size: 2.2rem;
+  }
+
+  .xp-fill[data-live] {
+    height: 520svh;
+  }
+
+  /* Bottle and backdrop on top, one card under them, from alternate sides. */
+  .xp-fill[data-live] .xp-fill__bottle {
+    height: 50svh;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards {
+    top: 50svh;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards > li,
+  .xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(2),
+  .xp .xp-fill[data-live] .xp-fill__cards > li:last-child {
+    right: 16px;
+    left: 16px;
+    align-items: flex-start;
+    width: auto;
+    padding: 10px 0 0;
+    opacity: 0;
+    translate: -40px 0;
+    transition: opacity 0.35s, translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(even) {
+    translate: 40px 0;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards > li[data-on] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .xp-fill[data-live] .xp-fill__cards article,
+  .xp-fill[data-live] .xp-fill__cards > li:last-child article {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 20px 22px;
+    text-align: left;
+  }
+
+  .xp-fill[data-live] .xp-fill__cards > li:last-child p,
+  .xp-fill[data-live] .xp-fill__cards > li:last-child h3,
+  .xp-fill[data-live] .xp-fill__cards > li:last-child a {
+    order: 0;
+    flex-basis: auto;
+  }
+
+  .xp-fill__cards ul li {
+    padding: 0.2em 0;
+    font-size: 1rem;
+  }
+
+  .xp-fill__cards dd {
+    font-size: 2rem;
+  }
+
+  .xp-fill[data-live] ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+}
+
+.xp-fill[data-moving] .xp-backdrops * {
+  animation-play-state: paused;
+}
+
+/* If 3D fails, the photos stand between the two side cards. */
+@media (min-width: 821px) {
+  .xp-fill[data-live] .xp-fill__still {
+    height: 70%;
+    padding: 0 31vw;
+  }
+
+  .xp-fill[data-live] .xp-fill__still img {
+    max-width: 20%;
+  }
 }

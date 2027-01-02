@@ -252,3 +252,96 @@ export async function createBottle(spirit) {
 
   return { group, cap, setFill, mouth, radiusAt: outline.radiusAt }
 }
+
+// The photo with each row's edge colours carried outwards, so the shape has no
+// see-through fringe or pale cut-out edge.
+function bleed(image) {
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  context.drawImage(image, 0, 0)
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
+  const { data, width, height } = pixels
+  for (let y = 0; y < height; y += 1) {
+    const row = y * width * 4
+    let left = 0
+    while (left < width && data[row + left * 4 + 3] < 250) left += 1
+    if (left === width) continue
+    let right = width - 1
+    while (data[row + right * 4 + 3] < 250) right -= 1
+    const inset = Math.min(4, (right - left) >> 1)
+    const fill = (from, to, source) => {
+      for (let x = from; x < to; x += 1) data.copyWithin(row + x * 4, row + source * 4, row + source * 4 + 4)
+    }
+    fill(0, left + inset, left + inset)
+    fill(right - inset + 1, width, right - inset)
+  }
+  context.putImageData(pixels, 0, 0)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+// The photo keeps its own colours. Only the turn away at the sides is darkened,
+// and two soft window reflections are laid over it.
+const skin = (map) =>
+  new THREE.ShaderMaterial({
+    uniforms: { map: { value: map } },
+    side: THREE.DoubleSide,
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D map;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 colour = texture2D(map, vUv).rgb;
+        colour *= mix(0.5, 1.0, smoothstep(0.0, 0.5, abs(n.z)));
+        vec2 flat_ = normalize(n.xz);
+        float left = pow(max(0.0, dot(flat_, vec2(-0.66, 0.75))), 140.0);
+        float right = pow(max(0.0, dot(flat_, vec2(0.82, 0.57))), 60.0);
+        colour += vec3(1.0, 0.93, 0.86) * (left * 0.2 + right * 0.07);
+        gl_FragColor = vec4(colour, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  })
+
+/** A closed bottle that looks like its product photo from the front. */
+export async function createPhotoBottle(spirit) {
+  const image = await loadImage(spirit.photo)
+  const outline = traceOutline(image)
+  const material = skin(bleed(image))
+  const group = new THREE.Group()
+
+  const points = profile(outline.radiusAt, [0, 1], 1, 220)
+  points.unshift(new THREE.Vector2(0, points[0].y))
+  ;[1, -1].forEach((facing) => {
+    const start = (facing === 1 ? 0 : Math.PI) - Math.PI / 2
+    const geometry = new THREE.LatheGeometry(points, 64, start, Math.PI)
+    const position = geometry.attributes.position
+    const uvs = geometry.attributes.uv
+    for (let i = 0; i < position.count; i += 1) {
+      uvs.setXY(i, ...outline.uv(position.getX(i) * facing * 0.98, position.getY(i)))
+    }
+    group.add(new THREE.Mesh(geometry, material))
+  })
+
+  const lid = new THREE.Mesh(
+    new THREE.CircleGeometry(points[points.length - 1].x, 48),
+    new THREE.MeshStandardMaterial({ color: spirit.lid, roughness: 0.5 })
+  )
+  lid.rotation.x = -Math.PI / 2
+  lid.position.y = heightAt(0)
+  group.add(lid)
+
+  return { group, radiusAt: outline.radiusAt }
+}

@@ -1,7 +1,8 @@
 import React, { useRef } from 'react'
+import Backdrops from './Backdrops'
 import { companyFacts, facilityStats, machineryList, productCollectionItems } from '../../data/siteData'
 import { BOTTLES } from '../bottles'
-import { gsap, useBelt, useGsap, ScrollTrigger, prefersReducedMotion } from '../motion'
+import { gsap, useBelt, useGsap, prefersReducedMotion } from '../motion'
 import { useStage } from '../three/useStage'
 import { PillButton } from '../ui/Controls'
 import Conveyor from './Conveyor'
@@ -10,8 +11,14 @@ const ON_BELT = BOTTLES.map((bottle) => bottle.slug)
 const BELT = [...new Set([...ON_BELT, ...productCollectionItems.filter((item) => item.slug.startsWith('zipper')).map((item) => item.slug)])]
 // Bonded warehouse and production figures, without the property size.
 const CAPACITY = facilityStats.slice(1)
-// Where in the scroll each card takes over on phones (see lineupScene).
-const CARDS = [0, 0.35, 0.56, 0.9]
+// When each card is on screen, as fractions of the scroll (see lineupScene).
+// They take turns: left, right, left, then a panel under the line-up.
+const CARDS = [[0.12, 0.38], [0.34, 0.56], [0.52, 0.7], [0.88, 2]]
+// When each backdrop fades in over the one before.
+const SCENES = [0.02, 0.36, 0.54, 0.72]
+
+const clamp = (value) => Math.min(1, Math.max(0, value))
+const ease = (t) => t * t * (3 - 2 * t)
 const STANDING = ['old-town-indian-blended-malt-whisky', 'east-coast-premium-malt-whisky', 'wanted-999-vsop-brandy', 'east-coast-xxx-rum', 'east-coast-indian-blended-brandy']
 const lineup = () => import('../three/lineupScene').then((module) => module.createLineup)
 
@@ -36,34 +43,61 @@ export default function Line() {
   useBelt(beltRef, { speed: 60, drag: true, onMove: (distance) => conveyorRef.current.move(distance) })
 
   useGsap(fillRef, () => {
-    const steps = fillRef.current.querySelectorAll('[data-step]')
     const section = fillRef.current
+    const steps = section.querySelectorAll('[data-step]')
     const cards = section.querySelectorAll('.xp-fill__cards > li')
-    // Phones pin the bottle and show one card at a time under it.
-    const compact = window.matchMedia('(max-width: 820px)')
-    const pin = () => {
-      section.toggleAttribute('data-pinned', compact.matches)
-      ScrollTrigger.refresh()
-    }
-    section.toggleAttribute('data-pinned', compact.matches)
-    compact.addEventListener('change', pin)
+    const scenes = section.querySelectorAll('[data-scene]')
+    const phone = window.matchMedia('(max-width: 820px)')
+    // Pins the scene and stacks the cards over it; without motion they stay in the flow.
+    section.setAttribute('data-live', '')
+
     const tick = () => {
       const box = section.getBoundingClientRect()
       const screen = window.innerHeight
       if (box.top > screen) return (progress.current = 0)
       if (box.bottom < 0) return (progress.current = 1)
-      progress.current = Math.min(1, Math.max(0, (screen * 0.7 - box.top) / (box.height - screen * 0.3)))
-      const shown = CARDS.filter((from) => progress.current >= from).length - 1
-      cards.forEach((card, index) => card.toggleAttribute('data-on', index === shown))
-      const lit = Math.floor(((progress.current - 0.36) / 0.17) * steps.length)
+      const p = clamp((screen * 0.7 - box.top) / (box.height - screen * 0.3))
+      // The belt and filling heads rest while the page scrolls, to keep it smooth.
+      section.toggleAttribute('data-moving', Math.abs(p - progress.current) > 0.0002)
+      progress.current = p
+
+      cards.forEach((card, index) => {
+        const [from, to] = CARDS[index]
+        const last = index === cards.length - 1
+        const u = clamp((p - from) / (last ? 0.07 : to - from))
+        // A phone's card sits under the bottles, so each stays until the next is due.
+        const until = phone.matches ? (CARDS[index + 1]?.[0] ?? to) : to - (last ? 0 : 0.02)
+        card.toggleAttribute('data-on', p >= from && p < until)
+        if (phone.matches) {
+          card.style.transform = ''
+          return
+        }
+        // Rises in, drifts while it is read, then carries on up.
+        const rise = last ? 1 - ease(u) : u < 0.3 ? 1 - ease(u / 0.3) : u > 0.7 ? -ease((u - 0.7) / 0.3) : 0
+        const drift = last ? 0 : (0.5 - u) * 60
+        card.style.transform = `translate3d(0, ${rise * screen + drift}px, 0)`
+        card.style.visibility = p > from && p < to ? 'visible' : 'hidden'
+      })
+
+      scenes.forEach((scene, index) => {
+        const shown = ease(clamp((p - SCENES[index]) / 0.07))
+        const covered = index < scenes.length - 1 && p > SCENES[index + 1] + 0.07
+        scene.style.opacity = shown
+        scene.style.visibility = shown > 0 && !covered ? 'visible' : 'hidden'
+        scene.style.setProperty('--drift', clamp((p - SCENES[index]) / 0.3).toFixed(3))
+      })
+
+      const lit = Math.floor(((p - 0.37) / 0.12) * steps.length)
       steps.forEach((step, index) => step.toggleAttribute('data-off', index > lit))
     }
     gsap.ticker.add(tick)
     tick()
     return () => {
       gsap.ticker.remove(tick)
-      compact.removeEventListener('change', pin)
-      section.removeAttribute('data-pinned')
+      section.removeAttribute('data-live')
+      section.removeAttribute('data-moving')
+      cards.forEach((card) => card.removeAttribute('style'))
+      scenes.forEach((scene) => scene.removeAttribute('style'))
     }
   })
 
@@ -94,6 +128,7 @@ export default function Line() {
       <div ref={fillRef} className="xp-fill">
         <div className="xp-fill__stage">
         <div className="xp-fill__bottle">
+          <Backdrops />
           {failed ? (
             <div className="xp-fill__still">
               {STANDING.map((slug) => (

@@ -1,19 +1,18 @@
-// Five bottles driven by the scroll: one slides in, fills the screen, fans out
-// the rest, then all five end up standing on pillars. Every pose is worked out
+// Five bottles driven by the scroll: one slides in at the centre, fills the
+// screen, fans out the rest, then all five end up standing on pillars. Every pose is worked out
 // from `progress` (0 to 1), so scrolling back plays it in reverse.
 import * as THREE from 'three'
 import { findBottle } from '../bottles'
 import { prefersReducedMotion } from '../motion'
-import { createBottle, BOTTLE_HEIGHT } from './bottle'
+import { createPhotoBottle, BOTTLE_HEIGHT } from './bottle'
 import { studioEnvironment } from './heroScene'
-import { createShadow, makeRenderer } from './stageScene'
+import { createShadow } from './stageScene'
 
 const FOV = 24
 const CAMERA_Z = 13
 const HALF = Math.tan((FOV * Math.PI) / 360) * CAMERA_Z
-const ORANGE = '#E9542E'
 // A bottle's width when its height is BOTTLE_HEIGHT.
-const WIDTH = 2.52
+const WIDTH = 1.45
 const TAU = Math.PI * 2
 
 // Left to right as they finally stand. The middle one leads the sequence.
@@ -27,12 +26,12 @@ const LINEUP = [
 const HERO = 2
 // Fan angle, how far back, and when each of the others drops onto its pillar.
 const OTHERS = {
-  1: { angle: 0.27, depth: 1, drop: 0.68 },
-  3: { angle: -0.27, depth: 1, drop: 0.73 },
-  0: { angle: 0.54, depth: 2, drop: 0.78 },
-  4: { angle: -0.54, depth: 2, drop: 0.83 },
+  1: { angle: 0.27, depth: 1, drop: 0.7 },
+  3: { angle: -0.27, depth: 1, drop: 0.745 },
+  0: { angle: 0.54, depth: 2, drop: 0.79 },
+  4: { angle: -0.54, depth: 2, drop: 0.835 },
 }
-const DROP = 0.09
+const DROP = 0.08
 
 const clamp = (value) => Math.min(1, Math.max(0, value))
 const ramp = (value, from, to) => {
@@ -81,28 +80,9 @@ function createBeads(radiusAt, total) {
   return mesh
 }
 
-// A slanted shaft of light that crosses as the pillars come up.
-function createBeam() {
-  const map = canvasTexture(256, 16, (context) => {
-    const fade = context.createLinearGradient(0, 0, 256, 0)
-    fade.addColorStop(0, 'rgba(255,255,255,0)')
-    fade.addColorStop(0.5, 'rgba(255,255,255,1)')
-    fade.addColorStop(1, 'rgba(255,255,255,0)')
-    context.fillStyle = fade
-    context.fillRect(0, 0, 256, 16)
-  })
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.4, 16),
-    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })
-  )
-  mesh.position.z = -4
-  mesh.rotation.z = -0.5
-  return mesh
-}
-
 function createPillars() {
-  const side = new THREE.MeshStandardMaterial({ color: '#ec6436', roughness: 0.7, envMapIntensity: 0.35, toneMapped: false })
-  const top = new THREE.MeshStandardMaterial({ color: '#ff9a6c', roughness: 0.7, envMapIntensity: 0.3, toneMapped: false })
+  const side = new THREE.MeshStandardMaterial({ color: '#7c2a14', roughness: 0.7, envMapIntensity: 0.35, toneMapped: false })
+  const top = new THREE.MeshStandardMaterial({ color: '#c4522c', roughness: 0.7, envMapIntensity: 0.3, toneMapped: false })
   const geometry = new THREE.CylinderGeometry(1, 1, 10, 48)
   const contact = canvasTexture(128, 128, (context) => {
     const fade = context.createRadialGradient(64, 64, 6, 64, 64, 64)
@@ -128,11 +108,11 @@ function createPillars() {
 
 export async function createLineup(canvas, { cancelled } = {}) {
   const phone = window.matchMedia('(max-width: 820px)')
-  const renderer = makeRenderer(canvas)
-  if (phone.matches) renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25))
+  // See-through: the story backdrops are drawn behind the canvas.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone.matches ? 1.5 : 1.75))
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(ORANGE)
   scene.environment = studioEnvironment(renderer)
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 60)
   camera.position.z = CAMERA_Z
@@ -140,7 +120,7 @@ export async function createLineup(canvas, { cancelled } = {}) {
   key.position.set(-3, 4, 6)
   scene.add(key)
 
-  const built = await Promise.all(LINEUP.map((slug) => createBottle(findBottle(slug))))
+  const built = await Promise.all(LINEUP.map((slug) => createPhotoBottle(findBottle(slug))))
   // A holder tips the bottle; the bottle inside spins on its own axis.
   const holders = built.map((bottle) => {
     const holder = new THREE.Group()
@@ -148,11 +128,10 @@ export async function createLineup(canvas, { cancelled } = {}) {
     scene.add(holder)
     return holder
   })
-  built[HERO].group.add(createBeads(built[HERO].radiusAt, phone.matches ? 60 : 160))
+  built[HERO].group.add(createBeads(built[HERO].radiusAt, phone.matches ? 30 : 70))
   const pillars = createPillars()
-  const beam = createBeam()
   const shadow = createShadow()
-  scene.add(...pillars.map((pillar) => pillar.group), beam, shadow)
+  scene.add(...pillars.map((pillar) => pillar.group), shadow)
 
   // Sizes that depend on the canvas.
   let fit = {}
@@ -161,21 +140,21 @@ export async function createLineup(canvas, { cancelled } = {}) {
     if (!clientWidth || !clientHeight) return
     renderer.setSize(clientWidth, clientHeight, false)
     camera.aspect = clientWidth / clientHeight
-    // The cards take the right half of a wide screen, so the scene sits left.
-    const centre = phone.matches ? 0.5 : 0.26
-    camera.setViewOffset(clientWidth, clientHeight, clientWidth * (0.5 - centre), 0, clientWidth, clientHeight)
-    const region = 2 * HALF * camera.aspect * (phone.matches ? 0.97 : 0.5)
-    const line = Math.min(region / 10.4, 0.66)
+    camera.updateProjectionMatrix()
+    // World units across the canvas.
+    const across = 2 * HALF * camera.aspect
+    // Wide screens keep room for a card on either side of the leading bottle.
+    const line = Math.min((across * (phone.matches ? 0.97 : 0.72)) / 9.3, 0.64)
     fit = {
       line,
-      stand: Math.min(1, region / 6),
-      close: phone.matches ? 1.45 : 2.1,
+      stand: Math.min(phone.matches ? 1 : 0.96, (across * (phone.matches ? 0.97 : 0.4)) / 4.2),
+      close: Math.min(phone.matches ? 1.45 : 1.8, (across * (phone.matches ? 0.9 : 0.42)) / WIDTH),
       // Pillar tops: lowest in the middle.
-      floor: -HALF * (phone.matches ? 0.42 : 0.36),
+      floor: -HALF * (phone.matches ? 0.42 : 0.34),
       spots: LINEUP.map((_, index) => ({
-        x: (index - HERO) * WIDTH * line * 0.84,
+        x: (index - HERO) * WIDTH * line * 1.35,
         z: -Math.abs(index - HERO) * WIDTH * line * 0.6,
-        step: Math.abs(index - HERO) * line * 0.62,
+        step: Math.abs(index - HERO) * line * 0.45,
       })),
     }
   }
@@ -187,8 +166,6 @@ export async function createLineup(canvas, { cancelled } = {}) {
     holder.scale.setScalar(scale)
     built[index].group.rotation.y = spin
     holder.visible = true
-    holder.updateMatrixWorld(true)
-    built[index].setFill(0.92)
   }
 
   let shown = null
@@ -207,7 +184,7 @@ export async function createLineup(canvas, { cancelled } = {}) {
     const pull = ramp(p, 0.21, 0.36)
     const land = ramp(p, 0.54, 0.66)
     let scale = mix(mix(stand * 1.5, stand * 1.15, enter), close, zoom)
-    let x = mix(3.4, 0.15, enter) * (1 - zoom)
+    let x = mix(3.4, 0, enter)
     // Centred on the label when close up.
     let y = mix(mix(-4.2, -0.35, enter), 0.88 * close, zoom)
     scale = mix(scale, stand, pull)
@@ -253,17 +230,12 @@ export async function createLineup(canvas, { cancelled } = {}) {
     const rise = ramp(p, 0.55, 0.66)
     pillars.forEach(({ group, shadow: contact }, index) => {
       const spot = spots[index]
-      const radius = WIDTH * line * 0.4
+      const radius = WIDTH * line * 0.56
       group.visible = rise > 0
       group.position.set(spot.x, floor + spot.step - (1 - rise) * (HALF * 1.4 + spot.step), spot.z)
       group.scale.set(radius, 1, radius)
       contact.visible = holders[index].visible
     })
-
-    const cross = ramp(p, 0.5, 0.72)
-    beam.visible = cross > 0 && cross < 1
-    beam.position.x = mix(-5, 5, cross)
-    beam.material.opacity = Math.sin(cross * Math.PI) * 0.2
 
     // A soft cast shadow while one bottle is on its own.
     shadow.visible = enter > 0.5 && land < 1
