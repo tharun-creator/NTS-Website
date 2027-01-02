@@ -5,7 +5,7 @@ import FooterRedesign from './FooterRedesign'
 import { setPageSeo } from '../lib/seo'
 import { getSeoRoute } from '../data/seoRoutes'
 
-const legalPages = {
+export const legalPages = {
   terms: {
     eyebrow: 'Terms & Conditions',
     title: 'Terms of Website Use',

@@ -44,7 +44,7 @@ Product lists are duplicated. `siteData.js` drives the collection page, detail p
 
 ## Styling
 
-- Tailwind plus a large global `src/index.css` (about 4,700 lines). Search it for existing class names and responsive overrides before adding styles.
+- Tailwind plus a large global `src/index.css` (about 4,700 lines). Search it for existing class names and responsive overrides before adding styles. The same goes for `src/experience/experience.css`: search it before naming a new class, because reusing a name silently restyles the other element.
 - Color token names in `tailwind.config.js` are legacy: `mustard`, `maroon`, `cream`, `gold` and others now resolve to black, white or orange `#E9542E`. Check the hex value, not the name.
 - The root Markdown docs (`DESIGN*.md`, `system.md`, `palette.md`, `context.md`, `project_overview.md`) disagree with each other and partly describe an older cream/maroon theme or another brand's site. Trust the code.
 

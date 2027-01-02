@@ -7,7 +7,7 @@ import { companyFacts, facilityStats, productCollectionItems } from '../data/sit
 import { setPageSeo } from '../lib/seo'
 import { getProductSeoRoute, getSeoRoute } from '../data/seoRoutes'
 
-const expansionData = {
+export const expansionData = {
   about: {
     image: '/images/WhatsApp_Image_2026-07-23_at_12.21.05_202607231329.jpeg',
     label: 'Market-building history',
