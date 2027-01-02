@@ -81,6 +81,8 @@ export default function SiteNav({ onLeave }) {
     setOpen(false)
     if (!href.startsWith('#')) return
     event.preventDefault()
+    // The contact page has none of the home page's sections.
+    if (!document.getElementById(href.slice(1))) return window.location.assign(`/${href}`)
     // Close the product view first, if it is covering the section.
     onLeave()
     requestAnimationFrame(() => scrollToId(href.slice(1)))

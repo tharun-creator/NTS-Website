@@ -3,8 +3,10 @@ import AgeGate from '../components/AgeGate'
 import Newsletter from '../components/Newsletter'
 import BottleLoader from './ui/BottleLoader'
 import { cardColours, findBottle } from './bottles'
+import { onPageReady } from '../components/motion/pageReady'
 import { gsap, prefersReducedMotion, ScrollTrigger, setCovered, useGsap, useReveals, useSmoothScroll, scrollToId, scrollToY } from './motion'
 import Contact from './scenes/Contact'
+import ContactPage from './scenes/ContactPage'
 import Facility from './scenes/Facility'
 import Footer from './scenes/Footer'
 import Hero from './scenes/Hero'
@@ -20,7 +22,7 @@ import InfoPanel from './ui/InfoPanel'
 import './experience.css'
 
 // Where the old site's addresses now live on this page.
-const SECTIONS = { '/': '', '/preview': '', '/products': 'brands', '/about': 'about', '/distillery': 'facility', '/contact': 'contact' }
+const SECTIONS = { '/': '', '/preview': '', '/products': 'brands', '/about': 'about', '/distillery': 'facility' }
 const PANELS = {
   '/achievements': 'achievements',
   '/faq': 'faq',
@@ -86,6 +88,8 @@ export default function ExperiencePage() {
   const arrived = useRef(Promise.resolve())
   const [slug, setSlug] = useState(slugFromPath)
   const [panel, setPanel] = useState(null)
+  // Contact is a page of its own; moving to or from it is an ordinary page load.
+  const [onContact] = useState(() => window.location.pathname === '/contact')
   const closePanel = useCallback(() => setPanel(null), [])
   useSmoothScroll()
   useReveals(homeRef)
@@ -113,7 +117,9 @@ export default function ExperiencePage() {
     const path = link.pathname
     if (!path.startsWith('/preview/products/')) {
       if (PANELS[path]) return setPanel(PANELS[path])
+      if (path === '/contact') return window.location.assign(path)
       const id = SECTIONS[path] ?? ''
+      if (onContact) return window.location.assign(id ? `/#${id}` : '/')
       const wait = slug ? 150 : 0
       close()
       // The product view has to be gone before the page can scroll.
@@ -173,10 +179,25 @@ export default function ExperiencePage() {
       }
     }
     home.style.visibility = ''
-    document.title = 'NTS Distillers'
+    document.title = onContact ? 'Contact NTS Distillers' : 'NTS Distillers'
     returnTo.current?.focus({ preventScroll: true })
     returnTo.current = null
-  }, [slug])
+  }, [slug, onContact])
+
+  // Arriving from the contact page with a section in the address.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!id) return undefined
+    let timer
+    const cancelWait = onPageReady(() => {
+      // The pinned scenes have to be measured first.
+      timer = setTimeout(() => scrollToId(id), 500)
+    })
+    return () => {
+      cancelWait()
+      clearTimeout(timer)
+    }
+  }, [])
 
   // Load the 3D code while the browser is quiet.
   useEffect(() => {
@@ -220,16 +241,22 @@ export default function ExperiencePage() {
       <SiteNav onLeave={close} />
       <div ref={homeRef}>
       <main>
-        <Hero />
-        <Story />
-        <Ticker />
-        <Products />
-        <History />
-        <Process />
-        <Facility />
-        <Line />
-        <Contact />
-        <Newsletter />
+        {onContact ? (
+          <ContactPage />
+        ) : (
+          <>
+            <Hero />
+            <Story />
+            <Ticker />
+            <Products />
+            <History />
+            <Process />
+            <Facility />
+            <Line />
+            <Contact />
+            <Newsletter />
+          </>
+        )}
       </main>
       <Footer />
       </div>

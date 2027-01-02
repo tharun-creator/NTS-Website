@@ -1,21 +1,21 @@
 import React from 'react'
 import { companyFacts } from '../../data/siteData'
 
-const tel = (number) => `tel:${number.replace(/\s/g, '')}`
+export const tel = (number) => `tel:${number.replace(/\s/g, '')}`
 
-const EMAILS = [
+export const EMAILS = [
   ['Sales', companyFacts.salesEmail],
   ['Management', companyFacts.email],
   ['Plant', companyFacts.plantEmail],
 ]
 
-const PHONES = [
+export const PHONES = [
   ['Office', companyFacts.phone],
   ['Plant', companyFacts.alternatePhone],
   ['Export WhatsApp', companyFacts.exportWhatsapp],
 ]
 
-const List = ({ title, rows, href }) => (
+export const List = ({ title, rows, href }) => (
   <div>
     <h3>{title}</h3>
     {rows.map(([label, value]) => (

@@ -293,7 +293,7 @@ export default function App() {
 
   // The demo is the whole site: old addresses land on it.
   if (__DEMO__) {
-    if (path !== '/' && !path.startsWith('/preview/products/')) window.history.replaceState(null, '', '/')
+    if (path !== '/' && path !== '/contact' && !path.startsWith('/preview/products/')) window.history.replaceState(null, '', '/')
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#030303]" />}>
         <ExperiencePage />
