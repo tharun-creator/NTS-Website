@@ -1822,140 +1822,56 @@ html.lenis {
   stroke-width: 5;
 }
 
-/* Footer */
+/* Footer: a light panel on white, with the company name filling its foot. */
 .xp-footer {
   position: relative;
-  padding: 10vh 32px 24px;
-  overflow: hidden;
-  background: var(--xp-black);
+  padding: 16px 16px 24px;
+  background: var(--xp-white);
+  color: var(--xp-black);
 }
 
-/* The links, with the bottle arc standing round them. `--u` keeps the whole
-   arrangement on one screen when the window is short. */
-.xp-footer__stage {
-  --u: min(1vw, 1.55vh);
-  position: relative;
-  padding-bottom: calc(var(--u) * 21);
+.xp-footer__panel {
+  --round: clamp(24px, 3.2vw, 60px);
+  overflow: hidden;
+  padding-top: clamp(40px, 5vw, 88px);
+  border-radius: var(--round);
+  background: #f0efed;
 }
 
 .xp-footer__grid {
-  position: relative;
   display: grid;
-  grid-template-columns: 1.1fr 1.75fr 1fr;
+  grid-template-columns: 1.2fr 1fr 1fr 1.2fr;
   gap: 32px;
   align-items: start;
-  padding-inline: 10vw;
+  padding-inline: 6vw;
 }
 
-.xp-footer__mark {
+.xp-footer__logo {
+  width: min(11vw, 170px);
+}
+
+/* Inset by the corner radius, so the rounded corners never bite a letter. */
+.xp-footer__word {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-self: start;
-  gap: 14px;
-  text-align: center;
+  gap: clamp(8px, 1.2vw, 20px);
+  margin-top: clamp(40px, 7vh, 96px);
+  padding-inline: var(--round);
+  fill: var(--xp-black);
+  font-family: var(--xp-display);
 }
 
-.xp-footer__mark img {
-  width: min(12vw, 180px);
-}
-
-.xp-footer__mark p {
-  max-width: 14ch;
-  font: 400 1.15rem / 1.15 var(--xp-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.xp-arc {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* Each item is placed by its base; `--x` is its centre. */
-.xp-arc__item {
-  position: absolute;
-  bottom: calc(var(--u) * var(--base));
-  left: var(--x);
-  height: calc(var(--u) * var(--size));
-  translate: -50% 0;
-}
-
-.xp-arc__bottle {
-  display: block;
-  height: 100%;
-  pointer-events: auto;
-  transition: translate 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.xp-arc__bottle:hover {
-  translate: 0 -8px;
-}
-
-.xp-arc__bottle img {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: auto;
-  max-width: none;
-  height: 100%;
-}
-
-/* A warm light behind the bottle and a pool of it at the base. */
-.xp-arc__item:not(.xp-arc__ice)::before,
-.xp-arc__item:not(.xp-arc__ice)::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  border-radius: 50%;
-}
-
-.xp-arc__item:not(.xp-arc__ice)::before {
-  top: 10%;
-  bottom: -4%;
-  width: 260%;
-  background: radial-gradient(closest-side, rgb(233 84 46 / 0.22), rgb(233 84 46 / 0));
-}
-
-.xp-arc__item:not(.xp-arc__ice)::after {
-  bottom: -4%;
-  width: 170%;
-  height: 8%;
-  background: radial-gradient(closest-side, rgb(255 190 150 / 0.32), rgb(255 190 150 / 0));
-}
-
-.xp-arc__bottle .xp-arc__reflection {
-  position: absolute;
-  top: 99%;
-  left: 0;
-  z-index: 0;
-  scale: 1 -1;
-  opacity: 0.28;
-  /* It hangs below the bottle, over the legal links on a phone. */
-  pointer-events: none;
-  /* Flipped, so the mask's bottom end is what shows just under the base. */
-  mask-image: linear-gradient(transparent 72%, #000);
-}
-
-.xp-arc__ice {
-  z-index: 2;
-  aspect-ratio: 1;
-}
-
-/* The picture is very clear, so it is layered to read as ice on black. */
-.xp-arc__ice i {
+.xp-footer__word svg {
   display: block;
   width: 100%;
-  height: 100%;
-  background-image: url('/experience/ice.webp'), url('/experience/ice.webp');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  /* A cool glint, so it reads as ice and not stone. */
-  filter: sepia(0.6) hue-rotate(165deg) saturate(2) brightness(1.15) drop-shadow(0 0 10px rgb(170 215 255 / 0.45));
-  opacity: 0.72;
+  height: auto;
+}
+
+/* Two thirds wide, but never taller than less than half the screen. */
+.xp-footer__word svg:first-child {
+  width: 66%;
+  max-height: 44svh;
+  margin-inline: auto;
 }
 
 .xp .xp-footer .xp-kicker {
@@ -1968,37 +1884,28 @@ html.lenis {
 .xp .xp-footer__mid {
   display: block;
   width: max-content;
-  font: 400 4.6vw / 0.9 var(--xp-display);
+  font: 400 clamp(1.5rem, 2.1vw, 2.4rem) / 1.08 var(--xp-display);
   letter-spacing: -0.005em;
   text-transform: uppercase;
-}
-
-.xp .xp-footer__mid {
-  font-size: clamp(1.6rem, 2.5vw, 2.6rem);
-  line-height: 1.05;
 }
 
 .xp-footer address {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 32px;
   font-style: normal;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   overflow-wrap: anywhere;
 }
 
 .xp-footer__legal {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 6vh;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 24px 16px 0;
   font-size: 0.875rem;
-  color: var(--xp-grey);
+  color: #5c5856;
 }
 
 .xp-footer__legal div {
@@ -2018,7 +1925,7 @@ html.lenis {
 
 .xp-footer__legal a:hover,
 .xp-footer__legal button:hover {
-  color: var(--xp-white);
+  color: var(--xp-black);
 }
 
 @media (max-width: 820px) {
@@ -2154,53 +2061,31 @@ html.lenis {
     margin-left: 0;
   }
 
-  /* Logo, links, then the bottles in two curved rows underneath. */
-  .xp-footer__stage {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 0;
+  .xp-footer {
+    padding-inline: 10px;
   }
 
   .xp-footer__grid {
-    order: -1;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6vh;
-    padding-inline: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 16px;
+    padding-inline: 22px;
   }
 
-  .xp-footer__mark {
-    justify-self: center;
+  .xp-footer__logo {
+    grid-column: 1 / -1;
+    width: 112px;
   }
 
-  .xp-footer__mark img {
-    width: 130px;
+  .xp-footer address {
+    grid-column: 1 / -1;
   }
 
-  .xp-arc {
-    position: relative;
-    height: 100vw;
-    margin: 24px -32px 0;
+  .xp-footer__word {
+    padding-inline: 16px;
   }
 
-  .xp-arc__item {
-    bottom: calc(var(--pbase) * 1vw);
-    left: var(--px);
-    height: calc(var(--psize) * 1vw);
-  }
-
-  /* The front row stands before the back one. */
-  .xp-arc__item:nth-child(6n + 4),
-  .xp-arc__item:nth-child(6n + 5),
-  .xp-arc__item:nth-child(6n) {
-    z-index: 1;
-  }
-
-  .xp .xp-footer__big {
-    font-size: 15vw;
-  }
-
-  .xp .xp-footer__mid {
-    font-size: 9vw;
+  .xp-footer__word svg:first-child {
+    width: 100%;
   }
 }
 
@@ -2381,6 +2266,7 @@ html.lenis {
     min-height: 44px;
   }
 
+  .xp .xp-footer__big,
   .xp .xp-footer__mid {
     display: flex;
     align-items: center;
@@ -2511,14 +2397,6 @@ html.lenis {
   .xp #partner-notes {
     min-height: 0;
     padding-block: 64px 40px;
-  }
-
-  .xp-footer {
-    padding-top: 48px;
-  }
-
-  .xp-footer__grid {
-    min-height: 0;
   }
 }
 
