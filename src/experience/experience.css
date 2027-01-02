@@ -2511,8 +2511,32 @@ html.lenis {
   opacity: 0;
 }
 
-/* The bottle scene: story backdrops, 3D bottles, then the cards. Without motion
-   it simply reads down the page; `data-live` pins it to the screen. */
+/* The bottle scene: a white photo studio. Without motion it simply reads down
+   the page; `data-live` pins it to the screen. */
+.xp-fill {
+  --xp-studio: #ecebea;
+  --xp-ink-soft: #55504d;
+  /* Orange, deepened so small print stays readable on white. */
+  --xp-ember: #b73a16;
+  background: var(--xp-studio);
+}
+
+.xp-fill__join {
+  height: 26svh;
+  background: linear-gradient(var(--xp-orange), #f6b7a5 45%, #ecebea);
+}
+
+.xp-fill__join--out {
+  background: linear-gradient(#ecebea, #f6b7a5 55%, var(--xp-orange));
+}
+
+/* One soft key light on a seamless sweep, with the floor falling away below. */
+.xp-fill__stage {
+  background:
+    radial-gradient(ellipse 58% 48% at 50% 38%, #fff 0%, rgb(255 255 255 / 0.7) 45%, rgb(255 255 255 / 0) 100%),
+    linear-gradient(#ecebea 0%, #f4f3f2 30%, #e9e7e5 62%, #dedbd9 68%, #f0efed 84%, #ecebea 100%);
+}
+
 .xp-fill__bottle {
   position: relative;
   height: 90svh;
@@ -2527,7 +2551,6 @@ html.lenis {
 }
 
 .xp-fill__still {
-  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -2543,49 +2566,10 @@ html.lenis {
   object-fit: contain;
 }
 
-/* Soft edges, so each scene melts into the orange above and below. */
-.xp-backdrops {
-  position: absolute;
-  inset: 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 11%, #000 92%, transparent);
-  mask-image: linear-gradient(transparent, #000 11%, #000 92%, transparent);
-}
-
-.xp-backdrops svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.xp-backdrops [data-depth] {
-  transform: translate3d(0, calc((0.5 - var(--drift, 0.5)) * var(--depth) * 1px), 0);
-}
-
-.xp-backdrops .xp-belt-run {
-  animation: xp-belt-run 9s linear infinite;
-}
-
-.xp-backdrops .xp-fill-head {
-  animation: xp-fill-head 1.8s ease-in-out infinite;
-}
-
-@keyframes xp-belt-run {
-  to {
-    transform: translateX(200px);
-  }
-}
-
-@keyframes xp-fill-head {
-  50% {
-    transform: translateY(26px);
-  }
-}
-
 .xp .xp-fill__cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
+  gap: 40px;
   padding: 16px 4vw 6vh;
 }
 
@@ -2593,18 +2577,19 @@ html.lenis {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  height: 100%;
-  padding: clamp(22px, 2.4vw, 36px);
-  border-radius: 28px;
-  background: var(--xp-black);
-  color: var(--xp-white);
+  gap: 18px;
+  color: var(--xp-black);
   font-size: var(--t-body);
 }
 
+.xp-fill .xp-kicker {
+  color: var(--xp-ember);
+}
+
 .xp-fill__cards h3 {
-  font: 400 clamp(2.2rem, 3.4vw, 3.6rem) / 0.95 var(--xp-display);
+  font: 400 clamp(2.4rem, 3.5vw, 4.3rem) / 0.96 var(--xp-display);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .xp .xp-fill__cards ul {
@@ -2612,11 +2597,11 @@ html.lenis {
 }
 
 .xp-fill__cards ul li {
-  padding: 0.35em 0;
-  border-bottom: 1px solid rgb(255 255 255 / 0.15);
-  font: 400 1.2rem var(--xp-display);
+  padding: 0.4em 0;
+  border-bottom: 1px solid rgb(3 3 3 / 0.1);
+  font: 400 1.3rem var(--xp-display);
   text-transform: uppercase;
-  transition: opacity 0.3s, color 0.3s;
+  transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .xp-fill__cards ul li::before {
@@ -2626,23 +2611,24 @@ html.lenis {
 }
 
 .xp-fill__cards ul li[data-off] {
-  opacity: 0.25;
+  opacity: 0.22;
 }
 
 .xp-fill__cards dl {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .xp-fill__cards dt {
-  color: var(--xp-grey);
+  color: var(--xp-ink-soft);
 }
 
 .xp-fill__cards dd {
   color: var(--xp-orange);
-  font: 400 clamp(2.2rem, 3vw, 3.2rem) / 1 var(--xp-display);
+  font: 400 clamp(2.3rem, 3vw, 3.8rem) / 1 var(--xp-display);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .xp-fill[data-live] {
@@ -2672,25 +2658,24 @@ html.lenis {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 3vw;
+  left: 4vw;
   display: flex;
   align-items: center;
-  width: min(380px, 26vw);
+  width: min(390px, 26vw);
   visibility: hidden;
   will-change: transform;
 }
 
 .xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(2) {
-  right: 3vw;
+  right: 4vw;
   left: auto;
 }
 
 .xp-fill[data-live] .xp-fill__cards article {
-  height: auto;
   pointer-events: auto;
 }
 
-/* The last card is a low, wide panel, clear of the five bottles. */
+/* The closing words sit centred under the five bottles. */
 .xp .xp-fill[data-live] .xp-fill__cards > li:last-child {
   right: 4vw;
   align-items: flex-end;
@@ -2706,7 +2691,6 @@ html.lenis {
   gap: 10px 28px;
   width: min(1040px, 100%);
   margin: 0 auto;
-  padding: 20px 32px;
   text-align: center;
 }
 
@@ -2714,17 +2698,30 @@ html.lenis {
   display: none;
 }
 
-.xp-fill[data-live] .xp-fill__cards > li:last-child p {
-  flex-basis: 100%;
-  order: 2;
-}
-
 .xp-fill[data-live] .xp-fill__cards > li:last-child h3 {
   order: 1;
+  flex-basis: 100%;
+}
+
+.xp-fill[data-live] .xp-fill__cards > li:last-child p {
+  order: 2;
+  flex-basis: 100%;
 }
 
 .xp-fill[data-live] .xp-fill__cards > li:last-child a {
   order: 3;
+}
+
+@media (min-width: 821px) {
+  /* If 3D fails, the photos stand between the two side columns. */
+  .xp-fill[data-live] .xp-fill__still {
+    height: 70%;
+    padding: 0 31vw;
+  }
+
+  .xp-fill[data-live] .xp-fill__still img {
+    max-width: 20%;
+  }
 }
 
 @media (max-width: 820px) {
@@ -2733,20 +2730,25 @@ html.lenis {
   }
 
   .xp .xp-fill__cards {
-    padding-inline: 16px;
+    padding-inline: 22px;
   }
 
   .xp-fill__cards h3 {
-    font-size: 2.2rem;
+    font-size: 2.5rem;
   }
 
   .xp-fill[data-live] {
     height: 520svh;
   }
 
-  /* Bottle and backdrop on top, one card under them, from alternate sides. */
+  /* Bottle on top, the words rising into the space under it. */
   .xp-fill[data-live] .xp-fill__bottle {
     height: 50svh;
+  }
+
+  /* The bottle slides in from below, so soften where it meets the words. */
+  .xp-fill[data-live] .xp-fill__bottle canvas {
+    mask-image: linear-gradient(#000 84%, transparent);
   }
 
   .xp .xp-fill[data-live] .xp-fill__cards {
@@ -2756,18 +2758,18 @@ html.lenis {
   .xp .xp-fill[data-live] .xp-fill__cards > li,
   .xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(2),
   .xp .xp-fill[data-live] .xp-fill__cards > li:last-child {
-    right: 16px;
-    left: 16px;
+    right: 22px;
+    left: 22px;
     align-items: flex-start;
     width: auto;
-    padding: 10px 0 0;
+    padding: 12px 0 0;
     opacity: 0;
-    translate: -40px 0;
-    transition: opacity 0.35s, translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+    translate: 0 56px;
+    transition: opacity 0.35s, translate 0.6s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.35s;
   }
 
-  .xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(even) {
-    translate: 40px 0;
+  .xp .xp-fill[data-live] .xp-fill__cards > li[data-past] {
+    translate: 0 -56px;
   }
 
   .xp .xp-fill[data-live] .xp-fill__cards > li[data-on] {
@@ -2784,12 +2786,11 @@ html.lenis {
     justify-content: flex-start;
     gap: 10px;
     width: 100%;
-    padding: 20px 22px;
     text-align: left;
   }
 
-  .xp-fill[data-live] .xp-fill__cards > li:last-child p,
   .xp-fill[data-live] .xp-fill__cards > li:last-child h3,
+  .xp-fill[data-live] .xp-fill__cards > li:last-child p,
   .xp-fill[data-live] .xp-fill__cards > li:last-child a {
     order: 0;
     flex-basis: auto;
@@ -2797,32 +2798,16 @@ html.lenis {
 
   .xp-fill__cards ul li {
     padding: 0.2em 0;
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 
   .xp-fill__cards dd {
-    font-size: 2rem;
+    font-size: 2.1rem;
   }
 
   .xp-fill[data-live] ul {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 14px;
-  }
-}
-
-.xp-fill[data-moving] .xp-backdrops * {
-  animation-play-state: paused;
-}
-
-/* If 3D fails, the photos stand between the two side cards. */
-@media (min-width: 821px) {
-  .xp-fill[data-live] .xp-fill__still {
-    height: 70%;
-    padding: 0 31vw;
-  }
-
-  .xp-fill[data-live] .xp-fill__still img {
-    max-width: 20%;
   }
 }

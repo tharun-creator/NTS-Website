@@ -1,5 +1,4 @@
 import React, { useRef } from 'react'
-import Backdrops from './Backdrops'
 import { companyFacts, facilityStats, machineryList, productCollectionItems } from '../../data/siteData'
 import { BOTTLES } from '../bottles'
 import { gsap, useBelt, useGsap, prefersReducedMotion } from '../motion'
@@ -14,8 +13,6 @@ const CAPACITY = facilityStats.slice(1)
 // When each card is on screen, as fractions of the scroll (see lineupScene).
 // They take turns: left, right, left, then a panel under the line-up.
 const CARDS = [[0.12, 0.38], [0.34, 0.56], [0.52, 0.7], [0.88, 2]]
-// When each backdrop fades in over the one before.
-const SCENES = [0.02, 0.36, 0.54, 0.72]
 
 const clamp = (value) => Math.min(1, Math.max(0, value))
 const ease = (t) => t * t * (3 - 2 * t)
@@ -46,7 +43,6 @@ export default function Line() {
     const section = fillRef.current
     const steps = section.querySelectorAll('[data-step]')
     const cards = section.querySelectorAll('.xp-fill__cards > li')
-    const scenes = section.querySelectorAll('[data-scene]')
     const phone = window.matchMedia('(max-width: 820px)')
     // Pins the scene and stacks the cards over it; without motion they stay in the flow.
     section.setAttribute('data-live', '')
@@ -57,8 +53,6 @@ export default function Line() {
       if (box.top > screen) return (progress.current = 0)
       if (box.bottom < 0) return (progress.current = 1)
       const p = clamp((screen * 0.7 - box.top) / (box.height - screen * 0.3))
-      // The belt and filling heads rest while the page scrolls, to keep it smooth.
-      section.toggleAttribute('data-moving', Math.abs(p - progress.current) > 0.0002)
       progress.current = p
 
       cards.forEach((card, index) => {
@@ -68,23 +62,16 @@ export default function Line() {
         // A phone's card sits under the bottles, so each stays until the next is due.
         const until = phone.matches ? (CARDS[index + 1]?.[0] ?? to) : to - (last ? 0 : 0.02)
         card.toggleAttribute('data-on', p >= from && p < until)
+        card.toggleAttribute('data-past', p >= until)
         if (phone.matches) {
           card.style.transform = ''
           return
         }
-        // Rises in, drifts while it is read, then carries on up.
-        const rise = last ? 1 - ease(u) : u < 0.3 ? 1 - ease(u / 0.3) : u > 0.7 ? -ease((u - 0.7) / 0.3) : 0
-        const drift = last ? 0 : (0.5 - u) * 60
-        card.style.transform = `translate3d(0, ${rise * screen + drift}px, 0)`
+        // Always climbing: quick at the edges, slow while it is read.
+        const t = 0.5 - u
+        const rise = last ? (1 - ease(u)) * screen : (0.22 * t + 7.8 * t ** 3) * screen
+        card.style.transform = `translate3d(0, ${rise}px, 0)`
         card.style.visibility = p > from && p < to ? 'visible' : 'hidden'
-      })
-
-      scenes.forEach((scene, index) => {
-        const shown = ease(clamp((p - SCENES[index]) / 0.07))
-        const covered = index < scenes.length - 1 && p > SCENES[index + 1] + 0.07
-        scene.style.opacity = shown
-        scene.style.visibility = shown > 0 && !covered ? 'visible' : 'hidden'
-        scene.style.setProperty('--drift', clamp((p - SCENES[index]) / 0.3).toFixed(3))
       })
 
       const lit = Math.floor(((p - 0.37) / 0.12) * steps.length)
@@ -95,9 +82,7 @@ export default function Line() {
     return () => {
       gsap.ticker.remove(tick)
       section.removeAttribute('data-live')
-      section.removeAttribute('data-moving')
       cards.forEach((card) => card.removeAttribute('style'))
-      scenes.forEach((scene) => scene.removeAttribute('style'))
     }
   })
 
@@ -125,10 +110,10 @@ export default function Line() {
         </div>
         <Conveyor ref={conveyorRef} />
       </div>
+      <div className="xp-fill__join" aria-hidden="true" />
       <div ref={fillRef} className="xp-fill">
         <div className="xp-fill__stage">
         <div className="xp-fill__bottle">
-          <Backdrops />
           {failed ? (
             <div className="xp-fill__still">
               {STANDING.map((slug) => (
@@ -190,6 +175,7 @@ export default function Line() {
         </ol>
         </div>
       </div>
+      <div className="xp-fill__join xp-fill__join--out" aria-hidden="true" />
     </section>
   )
 }

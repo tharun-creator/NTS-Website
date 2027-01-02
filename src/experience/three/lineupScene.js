@@ -26,10 +26,10 @@ const LINEUP = [
 const HERO = 2
 // Fan angle, how far back, and when each of the others drops onto its pillar.
 const OTHERS = {
-  1: { angle: 0.27, depth: 1, drop: 0.7 },
-  3: { angle: -0.27, depth: 1, drop: 0.745 },
-  0: { angle: 0.54, depth: 2, drop: 0.79 },
-  4: { angle: -0.54, depth: 2, drop: 0.835 },
+  1: { angle: 0.24, depth: 1, drop: 0.7 },
+  3: { angle: -0.24, depth: 1, drop: 0.745 },
+  0: { angle: 0.48, depth: 2, drop: 0.79 },
+  4: { angle: -0.48, depth: 2, drop: 0.835 },
 }
 const DROP = 0.08
 
@@ -80,20 +80,53 @@ function createBeads(radiusAt, total) {
   return mesh
 }
 
-function createPillars() {
-  const side = new THREE.MeshStandardMaterial({ color: '#7c2a14', roughness: 0.7, envMapIntensity: 0.35, toneMapped: false })
-  const top = new THREE.MeshStandardMaterial({ color: '#c4522c', roughness: 0.7, envMapIntensity: 0.3, toneMapped: false })
-  const geometry = new THREE.CylinderGeometry(1, 1, 10, 48)
+// White plinths, shaded round their sides and melting into the floor below.
+const plinth = (fade) =>
+  new THREE.ShaderMaterial({
+    uniforms: { fade },
+    transparent: true,
+    vertexShader: `
+      varying vec3 vNormal;
+      varying float vWorld;
+      varying float vLocal;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vLocal = position.y;
+        vWorld = (modelMatrix * vec4(position, 1.0)).y;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec2 fade;
+      varying vec3 vNormal;
+      varying float vWorld;
+      varying float vLocal;
+      void main() {
+        vec3 n = normalize(vNormal);
+        bool top = vLocal > 4.999 && abs(n.z) < 0.5;
+        // Lit from the upper left.
+        float lit = clamp(dot(n, normalize(vec3(-0.45, 0.35, 0.82))), 0.0, 1.0);
+        vec3 colour = top ? vec3(0.995, 0.993, 0.99) : mix(vec3(0.68, 0.665, 0.655), vec3(0.98, 0.974, 0.968), lit);
+        // A soft shade just under the lip.
+        if (!top) colour *= 1.0 - 0.07 * smoothstep(4.9, 5.0, vLocal);
+        gl_FragColor = vec4(colour, smoothstep(fade.x, fade.y, vWorld));
+      }`,
+  })
+
+function createPillars(fade) {
+  const material = plinth(fade)
+  // Its top sits at y = 5, so the shading above can tell the lid apart.
+  const geometry = new THREE.CylinderGeometry(1, 1, 10, 64)
   const contact = canvasTexture(128, 128, (context) => {
-    const fade = context.createRadialGradient(64, 64, 6, 64, 64, 64)
-    fade.addColorStop(0, 'rgba(3,3,3,0.6)')
-    fade.addColorStop(1, 'rgba(3,3,3,0)')
-    context.fillStyle = fade
+    const shade = context.createRadialGradient(64, 64, 4, 64, 64, 64)
+    shade.addColorStop(0, 'rgba(3,3,3,0.45)')
+    shade.addColorStop(0.6, 'rgba(3,3,3,0.16)')
+    shade.addColorStop(1, 'rgba(3,3,3,0)')
+    context.fillStyle = shade
     context.fillRect(0, 0, 128, 128)
   })
   return LINEUP.map(() => {
     const group = new THREE.Group()
-    const column = new THREE.Mesh(geometry, [side, top, side])
+    const column = new THREE.Mesh(geometry, material)
     column.position.y = -5
     const shadow = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
@@ -101,6 +134,7 @@ function createPillars() {
     )
     shadow.rotation.x = -Math.PI / 2
     shadow.position.y = 0.006
+    shadow.renderOrder = 1
     group.add(column, shadow)
     return { group, column, shadow }
   })
@@ -108,7 +142,7 @@ function createPillars() {
 
 export async function createLineup(canvas, { cancelled } = {}) {
   const phone = window.matchMedia('(max-width: 820px)')
-  // See-through: the story backdrops are drawn behind the canvas.
+  // See-through: the studio backdrop is painted behind the canvas.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone.matches ? 1.5 : 1.75))
 
@@ -124,12 +158,14 @@ export async function createLineup(canvas, { cancelled } = {}) {
   // A holder tips the bottle; the bottle inside spins on its own axis.
   const holders = built.map((bottle) => {
     const holder = new THREE.Group()
-    holder.add(bottle.group)
+    holder.add(bottle.group, bottle.mirror)
     scene.add(holder)
     return holder
   })
   built[HERO].group.add(createBeads(built[HERO].radiusAt, phone.matches ? 30 : 70))
-  const pillars = createPillars()
+  // World heights between which the plinths fade out.
+  const fade = { value: new THREE.Vector2(-3, -2) }
+  const pillars = createPillars(fade)
   const shadow = createShadow()
   scene.add(...pillars.map((pillar) => pillar.group), shadow)
 
@@ -150,13 +186,15 @@ export async function createLineup(canvas, { cancelled } = {}) {
       stand: Math.min(phone.matches ? 1 : 0.96, (across * (phone.matches ? 0.97 : 0.4)) / 4.2),
       close: Math.min(phone.matches ? 1.45 : 1.8, (across * (phone.matches ? 0.9 : 0.42)) / WIDTH),
       // Pillar tops: lowest in the middle.
-      floor: -HALF * (phone.matches ? 0.42 : 0.34),
+      floor: -HALF * (phone.matches ? 0.42 : 0.3),
       spots: LINEUP.map((_, index) => ({
         x: (index - HERO) * WIDTH * line * 1.35,
         z: -Math.abs(index - HERO) * WIDTH * line * 0.6,
         step: Math.abs(index - HERO) * line * 0.45,
       })),
     }
+    // Gone before the words under the line-up.
+    fade.value.set(fit.floor - (phone.matches ? 1.7 : 1.35), fit.floor - 0.35)
   }
 
   const place = (index, x, y, z, scale, { pitch = 0, roll = 0, spin = 0 } = {}) => {
@@ -165,6 +203,8 @@ export async function createLineup(canvas, { cancelled } = {}) {
     holder.rotation.set(pitch, 0, roll)
     holder.scale.setScalar(scale)
     built[index].group.rotation.y = spin
+    built[index].mirror.rotation.y = spin
+    built[index].mirror.visible = false
     holder.visible = true
   }
 
@@ -235,11 +275,17 @@ export async function createLineup(canvas, { cancelled } = {}) {
       group.position.set(spot.x, floor + spot.step - (1 - rise) * (HALF * 1.4 + spot.step), spot.z)
       group.scale.set(radius, 1, radius)
       contact.visible = holders[index].visible
+      contact.material.opacity = ramp(rise, 0.7, 1)
+      // A reflection appears once the bottle has come to rest on its plinth.
+      const rested = index === HERO ? land : clamp((p - OTHERS[index].drop) / DROP)
+      const shine = ramp(rested, 0.85, 1)
+      built[index].mirror.visible = holders[index].visible && shine > 0
+      built[index].strength.value = 0.2 * shine
     })
 
     // A soft cast shadow while one bottle is on its own.
     shadow.visible = enter > 0.5 && land < 1
-    shadow.material.opacity = 0.7 * (1 - land) * (1 - zoom * (1 - pull))
+    shadow.material.opacity = 0.32 * ramp(p, 0.13, 0.18) * (1 - land) * (1 - zoom * (1 - pull))
     shadow.position.set(x + 0.4 * scale, y - 0.3 * scale, -2.4 * scale)
     shadow.scale.setScalar(scale * 1.15)
 

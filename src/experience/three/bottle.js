@@ -285,32 +285,45 @@ function bleed(image) {
 }
 
 // The photo keeps its own colours. Only the turn away at the sides is darkened,
-// and two soft window reflections are laid over it.
-const skin = (map) =>
+// and two soft window reflections are laid over it. `mirror` is the reflection
+// under a standing bottle: faint, and gone a third of the way down.
+const skin = (map, mirror) =>
   new THREE.ShaderMaterial({
-    uniforms: { map: { value: map } },
-    side: THREE.DoubleSide,
+    uniforms: { map: { value: map }, strength: { value: 1 } },
+    side: mirror ? THREE.FrontSide : THREE.DoubleSide,
+    transparent: mirror,
+    depthWrite: !mirror,
+    depthTest: !mirror,
+    defines: mirror ? { MIRROR: '' } : {},
     vertexShader: `
       varying vec2 vUv;
       varying vec3 vNormal;
+      varying float vHeight;
       void main() {
         vUv = uv;
+        vHeight = position.y;
         vNormal = normalize(normalMatrix * normal);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `
       uniform sampler2D map;
+      uniform float strength;
       varying vec2 vUv;
       varying vec3 vNormal;
+      varying float vHeight;
       void main() {
         vec3 n = normalize(vNormal);
         vec3 colour = texture2D(map, vUv).rgb;
-        colour *= mix(0.5, 1.0, smoothstep(0.0, 0.5, abs(n.z)));
+        colour *= mix(0.68, 1.0, smoothstep(0.0, 0.5, abs(n.z)));
         vec2 flat_ = normalize(n.xz);
-        float left = pow(max(0.0, dot(flat_, vec2(-0.66, 0.75))), 140.0);
-        float right = pow(max(0.0, dot(flat_, vec2(0.82, 0.57))), 60.0);
-        colour += vec3(1.0, 0.93, 0.86) * (left * 0.2 + right * 0.07);
-        gl_FragColor = vec4(colour, 1.0);
+        float left = pow(max(0.0, dot(flat_, vec2(-0.66, 0.75))), 170.0);
+        float right = pow(max(0.0, dot(flat_, vec2(0.82, 0.57))), 70.0);
+        colour += vec3(1.0, 0.97, 0.93) * (left * 0.24 + right * 0.08);
+        float alpha = 1.0;
+        #ifdef MIRROR
+          alpha = strength * (1.0 - smoothstep(-2.0, -0.7, vHeight));
+        #endif
+        gl_FragColor = vec4(colour, alpha);
         #include <colorspace_fragment>
       }`,
   })
@@ -319,7 +332,8 @@ const skin = (map) =>
 export async function createPhotoBottle(spirit) {
   const image = await loadImage(spirit.photo)
   const outline = traceOutline(image)
-  const material = skin(bleed(image))
+  const map = bleed(image)
+  const material = skin(map, false)
   const group = new THREE.Group()
 
   const points = profile(outline.radiusAt, [0, 1], 1, 220)
@@ -343,5 +357,16 @@ export async function createPhotoBottle(spirit) {
   lid.position.y = heightAt(0)
   group.add(lid)
 
-  return { group, radiusAt: outline.radiusAt }
+  // The same shape upside down below the base.
+  const mirrored = skin(map, true)
+  const mirror = new THREE.Group()
+  group.children.slice(0, 2).forEach((half) => {
+    const copy = new THREE.Mesh(half.geometry, mirrored)
+    copy.renderOrder = 2
+    mirror.add(copy)
+  })
+  mirror.scale.y = -1
+  mirror.position.y = -BOTTLE_HEIGHT
+
+  return { group, mirror, strength: mirrored.uniforms.strength, radiusAt: outline.radiusAt }
 }
