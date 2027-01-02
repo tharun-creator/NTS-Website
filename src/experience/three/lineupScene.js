@@ -180,21 +180,64 @@ export async function createLineup(canvas, { cancelled } = {}) {
     // World units across the canvas.
     const across = 2 * HALF * camera.aspect
     // Wide screens keep room for a card on either side of the leading bottle.
-    const line = Math.min((across * (phone.matches ? 0.97 : 0.72)) / 9.3, 0.64)
+    const small = phone.matches
+    // A phone's five stand closer together, so each can be larger.
+    const gap = small ? 1.08 : 1.35
+    const line = Math.min((across * (small ? 0.97 : 0.72)) / (WIDTH * (4 * gap + 1)), 0.64)
     fit = {
       line,
-      stand: Math.min(phone.matches ? 1 : 0.96, (across * (phone.matches ? 0.97 : 0.4)) / 4.2),
-      close: Math.min(phone.matches ? 1.45 : 1.8, (across * (phone.matches ? 0.9 : 0.42)) / WIDTH),
+      stand: Math.min(0.96, (across * 0.4) / 4.2),
+      close: Math.min(1.8, (across * 0.42) / WIDTH),
+      // Where the leading bottle rests, and what the close-up centres on.
+      mid: -0.1,
+      look: 0,
+      // The close-up: how far the bottle rises to centre its label.
+      lift: 0.88,
+      fan: 1,
+      fanSize: 1,
       // Pillar tops: lowest in the middle.
-      floor: -HALF * (phone.matches ? 0.42 : 0.3),
-      spots: LINEUP.map((_, index) => ({
-        x: (index - HERO) * WIDTH * line * 1.35,
-        z: -Math.abs(index - HERO) * WIDTH * line * 0.6,
-        step: Math.abs(index - HERO) * line * 0.45,
-      })),
+      floor: -HALF * 0.3,
+      plinth: 0.56,
     }
+    let faded = [1.35, 0.35]
+    if (small) {
+      // Pinned, the canvas is the whole screen: the logo is above the bottle and
+      // the details are below it. These match the phone rules in experience.css.
+      const pinned = canvas.closest('.xp-fill')?.hasAttribute('data-live')
+      const top = pinned ? Math.max(86, clientHeight * 0.165) : clientHeight * 0.06
+      const foot = pinned ? Math.max(224, clientHeight * 0.27) : clientHeight * 0.06
+      // World height of a point this many pixels down the canvas.
+      const at = (y) => HALF * (1 - (2 * y) / clientHeight)
+      const upper = at(top)
+      const lower = at(clientHeight - foot)
+      const mid = (upper + lower) / 2
+      // Below a two-line headline, which is sized from the width.
+      const under = at(Math.max(86, clientHeight * 0.11) + clientHeight * 0.01 + clientWidth * 0.32 + 10)
+      // A short screen has no room for the five at full width.
+      fit.line = Math.min(line, (HALF * 0.46) / BOTTLE_HEIGHT)
+      const stand = Math.min((upper - lower) / BOTTLE_HEIGHT, (across * 0.8) / WIDTH)
+      Object.assign(fit, {
+        stand,
+        // A gentle push in: any closer and it hides the headline.
+        close: stand * 1.12,
+        lift: 0,
+        mid,
+        look: mid,
+        fan: 0.7,
+        fanSize: 0.86,
+        // The five stand under the headline: the tallest tops out at `under`.
+        floor: Math.min(lower + 0.7, under - fit.line * (BOTTLE_HEIGHT + 0.9)),
+        plinth: 0.5,
+      })
+      faded = [0.75, 0.1]
+    }
+    fit.spots = LINEUP.map((_, index) => ({
+      x: (index - HERO) * WIDTH * fit.line * gap,
+      z: -Math.abs(index - HERO) * WIDTH * fit.line * 0.6,
+      step: Math.abs(index - HERO) * fit.line * 0.45,
+    }))
     // Gone before the words under the line-up.
-    fade.value.set(fit.floor - (phone.matches ? 1.7 : 1.35), fit.floor - 0.35)
+    fade.value.set(fit.floor - faded[0], fit.floor - faded[1])
   }
 
   const place = (index, x, y, z, scale, { pitch = 0, roll = 0, spin = 0 } = {}) => {
@@ -216,7 +259,7 @@ export async function createLineup(canvas, { cancelled } = {}) {
     else shown += (target - shown) * Math.min(1, delta * 9)
     const p = shown
     const sway = still ? 0 : Math.sin(time * 0.9) * 0.14
-    const { line, stand, close, floor, spots } = fit
+    const { line, stand, close, mid, look, floor, spots } = fit
 
     // The leading bottle.
     const enter = ramp(p, 0, 0.15)
@@ -226,9 +269,9 @@ export async function createLineup(canvas, { cancelled } = {}) {
     let scale = mix(mix(stand * 1.5, stand * 1.15, enter), close, zoom)
     let x = mix(3.4, 0, enter)
     // Centred on the label when close up.
-    let y = mix(mix(-4.2, -0.35, enter), 0.88 * close, zoom)
+    let y = mix(mix(-4.2, mid - 0.25, enter), look + fit.lift * close, zoom)
     scale = mix(scale, stand, pull)
-    y = mix(y, -0.1, pull)
+    y = mix(y, mid, pull)
     const roll = mix(0.9, 0.62, enter) * (1 - zoom)
     const pitch = mix(0.75, 0.4, enter) * (1 - zoom)
     const spin = -TAU * (1 - enter) + TAU * pull + sway * pull
@@ -241,14 +284,15 @@ export async function createLineup(canvas, { cancelled } = {}) {
     Object.entries(OTHERS).forEach(([key_, { angle, depth, drop }]) => {
       const index = Number(key_)
       if (p > 0.36 && p < 0.545) {
-        const turn = angle * open
+        const turn = angle * fit.fan * open
         const z = -depth * 3.2 * stand
         // Further back, so drawn larger to look the same size as the leader.
         const near = (CAMERA_Z - z) / CAMERA_Z
-        const half = (BOTTLE_HEIGHT / 2) * stand
-        const size = stand * (1 - depth * 0.05)
+        const half = (BOTTLE_HEIGHT / 2) * stand * fit.fanSize
+        const size = stand * fit.fanSize * (1 - depth * 0.05)
         const px = -Math.sin(turn) * half * 1.15
-        const py = -0.1 - half + Math.cos(turn) * half
+        // Fanned from one point at the leader's base.
+        const py = mid - (BOTTLE_HEIGHT / 2) * stand + Math.cos(turn) * half
         place(index, px * near, py * near, z, size * near, { roll: turn, spin: sway })
         return
       }
@@ -270,7 +314,7 @@ export async function createLineup(canvas, { cancelled } = {}) {
     const rise = ramp(p, 0.55, 0.66)
     pillars.forEach(({ group, shadow: contact }, index) => {
       const spot = spots[index]
-      const radius = WIDTH * line * 0.56
+      const radius = WIDTH * line * fit.plinth
       group.visible = rise > 0
       group.position.set(spot.x, floor + spot.step - (1 - rise) * (HALF * 1.4 + spot.step), spot.z)
       group.scale.set(radius, 1, radius)

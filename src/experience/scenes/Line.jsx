@@ -59,12 +59,13 @@ export default function Line() {
         const [from, to] = CARDS[index]
         const last = index === cards.length - 1
         const u = clamp((p - from) / (last ? 0.07 : to - from))
-        // A phone's card sits under the bottles, so each stays until the next is due.
+        // On a phone each card stays until the next is due.
         const until = phone.matches ? (CARDS[index + 1]?.[0] ?? to) : to - (last ? 0 : 0.02)
         card.toggleAttribute('data-on', p >= from && p < until)
         card.toggleAttribute('data-past', p >= until)
         if (phone.matches) {
-          card.style.transform = ''
+          // A wider screen may have left its own styles behind.
+          card.removeAttribute('style')
           return
         }
         // Always climbing: quick at the edges, slow while it is read.

@@ -2677,73 +2677,135 @@ html.lenis {
     height: 520svh;
   }
 
-  /* Bottle on top, the words rising into the space under it. */
+  /* The scene takes the whole screen. Headlines rise behind the bottle, and
+     the details in front, along the bottom. */
   .xp-fill[data-live] .xp-fill__bottle {
-    height: 50svh;
+    height: 100%;
   }
 
-  /* The bottle slides in from below, so soften where it meets the words. */
   .xp-fill[data-live] .xp-fill__bottle canvas {
-    mask-image: linear-gradient(#000 84%, transparent);
+    z-index: 1;
   }
 
-  .xp .xp-fill[data-live] .xp-fill__cards {
-    top: 50svh;
+  .xp-fill[data-live] .xp-fill__still {
+    height: 68%;
   }
 
+  /* No opacity, transform or z-index on the list or its items: either would
+     trap the headline and the details on one side of the canvas. */
   .xp .xp-fill[data-live] .xp-fill__cards > li,
   .xp .xp-fill[data-live] .xp-fill__cards > li:nth-child(2),
   .xp .xp-fill[data-live] .xp-fill__cards > li:last-child {
-    right: 22px;
-    left: 22px;
-    align-items: flex-start;
+    inset: 0;
+    display: block;
     width: auto;
-    padding: 12px 0 0;
-    opacity: 0;
-    translate: 0 56px;
-    transition: opacity 0.35s, translate 0.6s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.35s;
-  }
-
-  .xp .xp-fill[data-live] .xp-fill__cards > li[data-past] {
-    translate: 0 -56px;
+    padding: 0;
+    will-change: auto;
+    transition: visibility 0.45s;
   }
 
   .xp .xp-fill[data-live] .xp-fill__cards > li[data-on] {
     visibility: visible;
-    opacity: 1;
-    translate: 0 0;
   }
 
-  .xp-fill[data-live] .xp-fill__cards article,
-  .xp-fill[data-live] .xp-fill__cards > li:last-child article {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 10px;
-    width: 100%;
-    text-align: left;
-  }
-
-  .xp-fill[data-live] .xp-fill__cards > li:last-child h3,
+  /* Undo the wide screen's side-by-side closing card. */
   .xp-fill[data-live] .xp-fill__cards > li:last-child p,
   .xp-fill[data-live] .xp-fill__cards > li:last-child a {
     order: 0;
     flex-basis: auto;
   }
 
+  .xp-fill[data-live] .xp-fill__cards article,
+  .xp-fill[data-live] .xp-fill__cards > li:last-child article {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 20px calc(18px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .xp-fill[data-live] .xp-fill__cards article > * {
+    position: relative;
+    z-index: 2;
+    order: 0;
+    flex-basis: auto;
+    opacity: 0;
+    translate: 0 48px;
+    pointer-events: none;
+    transition: opacity 0.35s, translate 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .xp-fill[data-live] .xp-fill__cards article > h3,
+  .xp-fill[data-live] .xp-fill__cards > li:last-child h3 {
+    position: absolute;
+    z-index: 0;
+    top: calc(max(86px, 11svh) + 1svh);
+    right: 8px;
+    left: 8px;
+    font-size: 17vw;
+    line-height: 0.94;
+    translate: 0 34svh;
+    transition: opacity 0.45s, translate 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards > li[data-past] article > * {
+    translate: 0 -48px;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards > li[data-past] article > h3 {
+    translate: 0 -30svh;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards > li[data-on] article > * {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+    text-align: left;
+  }
+
+  .xp .xp-fill[data-live] .xp-fill__cards ul li {
+    padding-left: 1.3em;
+    font-size: min(0.95rem, 3.7vw);
+  }
+
+  .xp-fill[data-live] .xp-fill__cards dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-self: stretch;
+    gap: 10px;
+  }
+
+  .xp-fill[data-live] .xp-fill__cards dt {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .xp-fill[data-live] .xp-fill__cards dd {
+    margin-top: 4px;
+    font-size: 1.5rem;
+    white-space: normal;
+  }
+
   .xp-fill__cards ul li {
     padding: 0.2em 0;
-    font-size: 1.05rem;
+    font-size: 0.95rem;
   }
 
   .xp-fill__cards dd {
     font-size: 2.1rem;
-  }
-
-  .xp-fill[data-live] ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 14px;
   }
 }
