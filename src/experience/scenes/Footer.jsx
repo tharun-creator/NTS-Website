@@ -57,12 +57,12 @@ const place = ({ at, phone }, mirrored) => ({
 })
 
 // All the bottles, standing round the footer's links.
-function Shelf() {
+function BottleArc() {
   const ref = useRef(null)
 
   useGsap(ref, () => {
-    const shelf = ref.current
-    const rise = gsap.from(shelf.querySelectorAll('.xp-shelf__item'), {
+    const arc = ref.current
+    const rise = gsap.from(arc.querySelectorAll('.xp-arc__item'), {
       y: 60,
       autoAlpha: 0,
       duration: 1.1,
@@ -80,20 +80,20 @@ function Shelf() {
       },
       { threshold: 0.2 }
     )
-    observer.observe(shelf)
+    observer.observe(arc)
     return () => observer.disconnect()
   })
 
   return (
-    <div ref={ref} className="xp-shelf" aria-hidden="true">
+    <div ref={ref} className="xp-arc" aria-hidden="true">
       {[LEFT, RIGHT].map((slugs, side) =>
         slugs.map((slug, index) => {
           const image = `/experience/thumbs/${slug}.webp`
           return (
-            <span key={slug} className="xp-shelf__item" data-order={index} style={place(PLACES[index], side === 1)}>
-              <span className="xp-shelf__bottle">
+            <span key={slug} className="xp-arc__item" data-order={index} style={place(PLACES[index], side === 1)}>
+              <span className="xp-arc__bottle">
                 <img src={image} alt="" loading="lazy" />
-                <img className="xp-shelf__reflection" src={image} alt="" loading="lazy" />
+                <img className="xp-arc__reflection" src={image} alt="" loading="lazy" />
               </span>
             </span>
           )
@@ -101,7 +101,7 @@ function Shelf() {
       )}
       {[0, 1].map((side) =>
         ICE.map((ice, index) => (
-          <span key={`${side}-${index}`} className="xp-shelf__item xp-shelf__ice" data-order={3 + index * 2} style={place(ice, side === 1)}>
+          <span key={`${side}-${index}`} className="xp-arc__item xp-arc__ice" data-order={3 + index * 2} style={place(ice, side === 1)}>
             <i />
           </span>
         ))
@@ -121,7 +121,7 @@ export default function Footer() {
   return (
     <footer className="xp-footer">
       <div className="xp-footer__stage">
-      <Shelf />
+      <BottleArc />
       <div className="xp-footer__grid">
         <div className="xp-footer__mark">
           <img src="/logo.png" alt="" />
