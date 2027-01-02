@@ -8,7 +8,7 @@ const CAMERA_Z = 13
 const HALF = Math.tan((FOV * Math.PI) / 360) * CAMERA_Z
 
 // A soft silhouette offset behind the bottle, standing in for a cast shadow.
-function createShadow() {
+export function createShadow() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const context = canvas.getContext('2d')
@@ -50,7 +50,7 @@ function createWord(text, ink) {
   return mesh
 }
 
-function makeRenderer(canvas) {
+export function makeRenderer(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
   renderer.toneMapping = THREE.ACESFilmicToneMapping

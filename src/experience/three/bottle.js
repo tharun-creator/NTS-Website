@@ -250,5 +250,5 @@ export async function createBottle(spirit) {
 
   const mouth = new THREE.Vector3(0, neck.top, 0)
 
-  return { group, cap, setFill, mouth }
+  return { group, cap, setFill, mouth, radiusAt: outline.radiusAt }
 }

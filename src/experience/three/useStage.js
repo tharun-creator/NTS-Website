@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { cover, gsap } from '../motion'
+import { cover, gsap, prefersReducedMotion } from '../motion'
 
 /**
  * Loads a single-bottle 3D stage when its canvas comes near the screen and only
- * renders while it is visible. `progress` is a ref read every frame.
+ * renders while it is visible. `progress` is a ref read every frame. `scene`
+ * builds something other than the single bottle.
  */
-export function useStage(canvasRef, { bottles, background, progress, showcase, wait }) {
+export function useStage(canvasRef, { bottles, background, progress, showcase, wait, scene }) {
   const stage = useRef(null)
   const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState(false)
@@ -25,17 +26,18 @@ export function useStage(canvasRef, { bottles, background, progress, showcase, w
     const load = async () => {
       loading = true
       const { createStage, keptRenderer } = await import('./stageScene')
+      const build = scene ? await scene() : createStage
       await wait
       if (cancelled) return
       const kept = showcase ? keptRenderer() : null
-      const created = await createStage(kept?.renderer.domElement ?? canvas, { bottles, background, showcase, kept, cancelled: () => cancelled })
+      const created = await build(kept?.renderer.domElement ?? canvas, { bottles, background, showcase, kept, cancelled: () => cancelled })
       if (!created) return
       if (cancelled) return created.dispose()
       if (kept) canvas.appendChild(kept.renderer.domElement)
       stage.current = created
       if (kept) created.resize()
       // A still frame is enough when motion is reduced.
-      created.render(0, 0, showcase ? 0 : 1)
+      created.render(0, 0, showcase ? 0 : prefersReducedMotion() ? 1 : (progress?.current ?? 1))
       setReady(true)
     }
 
@@ -67,7 +69,7 @@ export function useStage(canvasRef, { bottles, background, progress, showcase, w
       stage.current?.dispose()
       stage.current = null
     }
-  }, [canvasRef, bottles, background, progress, showcase, wait])
+  }, [canvasRef, bottles, background, progress, showcase, wait, scene])
 
   return { stage, failed, ready }
 }

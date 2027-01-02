@@ -1,15 +1,19 @@
 import React, { useRef } from 'react'
 import { companyFacts, facilityStats, machineryList, productCollectionItems } from '../../data/siteData'
 import { BOTTLES } from '../bottles'
-import { gsap, useBelt, useGsap, ScrollTrigger } from '../motion'
+import { gsap, useBelt, useGsap, ScrollTrigger, prefersReducedMotion } from '../motion'
+import { useStage } from '../three/useStage'
 import { PillButton } from '../ui/Controls'
 import Conveyor from './Conveyor'
-import FillingBottle from './FillingBottle'
 
 const ON_BELT = BOTTLES.map((bottle) => bottle.slug)
 const BELT = [...new Set([...ON_BELT, ...productCollectionItems.filter((item) => item.slug.startsWith('zipper')).map((item) => item.slug)])]
 // Bonded warehouse and production figures, without the property size.
 const CAPACITY = facilityStats.slice(1)
+// Where in the scroll each card takes over on phones (see lineupScene).
+const CARDS = [0, 0.35, 0.56, 0.9]
+const STANDING = ['old-town-indian-blended-malt-whisky', 'east-coast-premium-malt-whisky', 'wanted-999-vsop-brandy', 'east-coast-xxx-rum', 'east-coast-indian-blended-brandy']
+const lineup = () => import('../three/lineupScene').then((module) => module.createLineup)
 
 const hop = (event) => {
   if (event.pointerType !== 'mouse') return
@@ -24,8 +28,11 @@ const hop = (event) => {
 export default function Line() {
   const beltRef = useRef(null)
   const fillRef = useRef(null)
-  const bottleRef = useRef(null)
+  const canvasRef = useRef(null)
+  // Reduced motion shows the finished line-up.
+  const progress = useRef(prefersReducedMotion() ? 1 : 0)
   const conveyorRef = useRef(null)
+  const { failed } = useStage(canvasRef, { scene: lineup, progress })
   useBelt(beltRef, { speed: 60, drag: true, onMove: (distance) => conveyorRef.current.move(distance) })
 
   useGsap(fillRef, () => {
@@ -40,32 +47,19 @@ export default function Line() {
     }
     section.toggleAttribute('data-pinned', compact.matches)
     compact.addEventListener('change', pin)
-    let progress = 0
-    const trigger = ScrollTrigger.create({
-      trigger: fillRef.current,
-      start: 'top 60%',
-      end: 'bottom bottom',
-      onUpdate: (self) => {
-        progress = self.progress
-      },
-    })
-    progress = trigger.progress
-    // The liquid keeps rippling while the section is on screen.
-    const tick = (time) => {
-      const box = fillRef.current.getBoundingClientRect()
-      if (box.bottom < 0 || box.top > window.innerHeight) return
-      bottleRef.current.draw(progress, time)
-      const through = Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight)))
-      const shown = Math.min(cards.length - 1, Math.floor(through * cards.length))
+    const tick = () => {
+      const box = section.getBoundingClientRect()
+      const screen = window.innerHeight
+      if (box.top > screen) return (progress.current = 0)
+      if (box.bottom < 0) return (progress.current = 1)
+      progress.current = Math.min(1, Math.max(0, (screen * 0.7 - box.top) / (box.height - screen * 0.3)))
+      const shown = CARDS.filter((from) => progress.current >= from).length - 1
       cards.forEach((card, index) => card.toggleAttribute('data-on', index === shown))
-      const lit = compact.matches
-        ? Math.floor(((through - 0.27) / 0.16) * steps.length)
-        : Math.floor(((progress - 0.17) / 0.26) * steps.length)
+      const lit = Math.floor(((progress.current - 0.36) / 0.17) * steps.length)
       steps.forEach((step, index) => step.toggleAttribute('data-off', index > lit))
     }
     gsap.ticker.add(tick)
-    bottleRef.current.draw(progress, 0)
-    tick(0)
+    tick()
     return () => {
       gsap.ticker.remove(tick)
       compact.removeEventListener('change', pin)
@@ -100,7 +94,15 @@ export default function Line() {
       <div ref={fillRef} className="xp-fill">
         <div className="xp-fill__stage">
         <div className="xp-fill__bottle">
-          <FillingBottle ref={bottleRef} />
+          {failed ? (
+            <div className="xp-fill__still">
+              {STANDING.map((slug) => (
+                <img key={slug} src={`/experience/thumbs/${slug}.webp`} alt="" />
+              ))}
+            </div>
+          ) : (
+            <canvas ref={canvasRef} role="img" aria-label="Old Town, East Coast and Wanted 999 bottles coming together in a line" />
+          )}
         </div>
         <ol className="xp-fill__cards">
           <li>
