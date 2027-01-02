@@ -13,7 +13,6 @@ import Line from './scenes/Line'
 import Process from './scenes/Process'
 import ProductView from './scenes/ProductView'
 import Products from './scenes/Products'
-import Selector from './scenes/Selector'
 import SiteNav from './scenes/SiteNav'
 import Story from './scenes/Story'
 import Ticker from './scenes/Ticker'
@@ -229,7 +228,6 @@ export default function ExperiencePage() {
         <Process />
         <Facility />
         <Line />
-        <Selector />
         <Contact />
         <Newsletter />
       </main>

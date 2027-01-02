@@ -79,7 +79,7 @@ const keptBottle = (spirit) => {
   return kept.bottles.get(spirit.photo)
 }
 
-/** One bottle on a flat colour: a pager (`show`) or a `showcase`. */
+/** One bottle on a flat colour, dressed up as a `showcase`. */
 export async function createStage(canvas, { bottles, background, showcase, kept: reuse, cancelled }) {
   const renderer = reuse?.renderer ?? makeRenderer(canvas)
 
@@ -106,7 +106,7 @@ export async function createStage(canvas, { bottles, background, showcase, kept:
     bottle.group.visible = index === 0
     rig.add(bottle.group)
   })
-  let current = built[0]
+  const current = built[0]
   await document.fonts.load('100px Anton').catch(() => {})
   const word = showcase ? createWord(showcase.word, showcase.ink) : null
   if (word) scene.add(word)
@@ -116,10 +116,8 @@ export async function createStage(canvas, { bottles, background, showcase, kept:
   const pointer = new THREE.Vector2()
   const eased = new THREE.Vector2()
 
-  const swap = { spin: 0, scale: 1 }
   let size = 1
   let lift = 0
-  let shown = 0
 
   const resize = () => {
     const { clientWidth, clientHeight } = canvas
@@ -143,31 +141,12 @@ export async function createStage(canvas, { bottles, background, showcase, kept:
     gsap.to(turn, { tap: turn.tap + Math.PI * 2, duration: 1.3, ease: 'power3.inOut', overwrite: true })
   }
 
-  const show = (index, direction) => {
-    const still = prefersReducedMotion()
-    gsap.killTweensOf(swap)
-    const change = () => {
-      built[shown].group.visible = false
-      shown = index
-      current = built[index]
-      current.group.visible = true
-      if (still) renderer.render(scene, camera)
-    }
-    if (still) return change()
-    gsap
-      .timeline()
-      .to(swap, { spin: Math.PI * direction, scale: 0.6, duration: 0.3, ease: 'power2.in' })
-      .call(change)
-      .set(swap, { spin: -Math.PI * direction })
-      .to(swap, { spin: 0, scale: 1, duration: 0.9, ease: 'xpOut' })
-  }
-
   const render = (time, delta, progress) => {
     const still = prefersReducedMotion()
-    rig.scale.setScalar(size * swap.scale)
+    rig.scale.setScalar(size)
     rig.position.y = still ? 0 : Math.sin(time * 1.1) * 0.08
     rig.rotation.z = still ? 0 : Math.sin(time * 0.7) * 0.04
-    current.group.rotation.y = swap.spin + (still ? 0 : Math.sin(time * 0.6) * 0.5)
+    current.group.rotation.y = still ? 0 : Math.sin(time * 0.6) * 0.5
     current.setFill(0.92)
 
     if (showcase) {
@@ -189,7 +168,6 @@ export async function createStage(canvas, { bottles, background, showcase, kept:
   if (canvas.clientWidth) resize()
 
   const dispose = () => {
-    gsap.killTweensOf(swap)
     gsap.killTweensOf(turn)
     // Kept bottles and the renderer live on for the next product.
     if (reuse) rig.clear()
@@ -206,5 +184,5 @@ export async function createStage(canvas, { bottles, background, showcase, kept:
     renderer.dispose()
   }
 
-  return { render, resize, show, spin, pointer, dispose }
+  return { render, resize, spin, pointer, dispose }
 }
