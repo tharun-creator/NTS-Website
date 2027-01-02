@@ -2283,35 +2283,6 @@ html.lenis {
   outline: none;
 }
 
-.xp-hero__name {
-  position: absolute;
-  top: 26px;
-  left: 50%;
-  margin: 0;
-  translate: -50%;
-  color: var(--xp-black);
-  font-size: clamp(0.85rem, 1.2vw, 1.15rem);
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.xp-hero__name span {
-  display: block;
-  font-weight: 500;
-}
-
-@media (max-width: 760px) {
-  /* Between the tag and the menu button. */
-  .xp-hero__name {
-    top: 22px;
-    width: 160px;
-    white-space: normal;
-  }
-}
-
 .xp-process__print img {
   padding: 0;
   object-fit: cover;
@@ -2425,10 +2396,6 @@ html.lenis {
   color: var(--xp-black);
 }
 
-.xp-hero__name {
-  z-index: 1;
-}
-
 /* GSAP writes an inline `scale: none` on the tag, hence the !important. */
 .xp-nav[data-compact='true'] .xp-tag {
   scale: 0.66 !important;
@@ -2437,14 +2404,6 @@ html.lenis {
 
 .xp .xp-footer address a {
   justify-content: flex-start;
-}
-
-.xp-hero__name {
-  transition: opacity 0.35s;
-}
-
-.xp-hero[data-started='true'] .xp-hero__name {
-  opacity: 0;
 }
 
 /* The bottle scene: a white photo studio. Without motion it simply reads down

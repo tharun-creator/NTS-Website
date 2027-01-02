@@ -108,9 +108,6 @@ export default function Hero() {
             <span key={halves[0]}>{halves.join(' ')} </span>
           ))}
         </h1>
-        <p className="xp-hero__name">
-          NTS Blenders and Distillers <span>Since 1980</span>
-        </p>
         {mode !== 'static' && <canvas ref={canvasRef} className="xp-hero__canvas" aria-hidden="true" />}
         <img className="xp-hero__still" src={LEAD.photo} alt={`${LEAD.brand} ${LEAD.product} bottle`} />
         {mode === 'ready' && (
